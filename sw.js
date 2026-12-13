@@ -1,6 +1,6 @@
 // Kotwari Service Worker (PWA)
 // Safe network-first strategy for HTML pages ensuring page navigation is never hijacked
-const CACHE_NAME = 'kotwari-pwa-v4';
+const CACHE_NAME = 'kotwari-pwa-v6-brand-refresh';
 
 // Only precache immutable static branding assets
 const PRECACHE_STATIC_ASSETS = [
@@ -41,7 +41,7 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
-  if (event.request.method !== 'GET') return;
+  if (event.request.method !== 'GET' || /\.php$|\/manage-store\//.test(new URL(event.request.url).pathname)) return;
 
   const url = new URL(event.request.url);
 
