@@ -39,15 +39,19 @@
   <main id="main" class="adm-wrap">
     <!-- Passcode Gate -->
     <section id="adm-auth-screen" class="adm-auth-card" aria-label="Admin Sign In">
-      <h1>Admin Access</h1>
-      <p>Sign in to manage Kotwari products, upload images, and edit website pages directly on static hosting.</p>
+      <h1 id="adm-auth-title">Admin Access</h1>
+      <p id="adm-auth-desc">Enter your private Admin Passcode to manage Kotwari products, images, and pages.</p>
       <form id="adm-login-form">
         <div class="adm-field">
           <label for="adm-passcode">Admin Passcode</label>
-          <input id="adm-passcode" class="adm-input" type="password" autocomplete="current-password" placeholder="Enter passcode (default: kotwari2026)" required>
+          <input id="adm-passcode" class="adm-input" type="password" autocomplete="current-password" placeholder="Enter your private passcode" required>
+        </div>
+        <div id="adm-pass-confirm-wrap" class="adm-field" hidden>
+          <label for="adm-passcode-confirm">Confirm Passcode</label>
+          <input id="adm-passcode-confirm" class="adm-input" type="password" autocomplete="new-password" placeholder="Re-enter passcode">
         </div>
         <p id="adm-auth-error" style="color:var(--adm-danger);font-size:.85rem;margin-bottom:12px" hidden></p>
-        <button type="submit" class="adm-btn adm-btn-gold" style="width:100%">Unlock Admin Panel</button>
+        <button id="adm-auth-submit" type="submit" class="adm-btn adm-btn-gold" style="width:100%">Unlock Admin Panel</button>
       </form>
     </section>
 
@@ -153,56 +157,70 @@
       <div id="tab-publish" class="adm-tabpanel" hidden>
         <div class="adm-grid-2">
           <div class="adm-panel">
-            <h2 style="font-family:'Playfair Display',serif;color:var(--adm-navy);margin-top:0">Publish Live via GitHub</h2>
-            <p style="font-size:.9rem;color:var(--adm-muted)">Commit your queued products, images, and page edits directly to your GitHub repository without PHP or Firebase. Static hosts (GitHub Pages, Netlify, Vercel) redeploy automatically.</p>
+            <h2 style="font-family:'Playfair Display',serif;color:var(--adm-navy);margin-top:0">Publish to Hostinger / GoDaddy</h2>
+            <p style="font-size:.9rem;color:var(--adm-muted)">No GitHub token, no PHP, and no Firebase required. Export all your queued products, images, and edited pages into one ready-to-upload ZIP package, then upload and extract it inside <code>public_html</code> in Hostinger hPanel or GoDaddy cPanel File Manager.</p>
 
-            <div class="adm-grid-2">
-              <div class="adm-field">
-                <label for="gh-owner">GitHub Owner / Username</label>
-                <input id="gh-owner" class="adm-input" type="text" value="krites143">
-              </div>
-              <div class="adm-field">
-                <label for="gh-repo">Repository Name</label>
-                <input id="gh-repo" class="adm-input" type="text" value="heyy.krites">
-              </div>
-            </div>
-            <div class="adm-grid-2">
-              <div class="adm-field">
-                <label for="gh-branch">Branch</label>
-                <input id="gh-branch" class="adm-input" type="text" value="main">
-              </div>
-              <div class="adm-field">
-                <label for="gh-commit-msg">Commit Message</label>
-                <input id="gh-commit-msg" class="adm-input" type="text" value="chore(admin): update catalog and pages">
-              </div>
-            </div>
-            <div class="adm-field">
-              <label for="gh-token">GitHub Personal Access Token (Contents: Read &amp; Write)</label>
-              <input id="gh-token" class="adm-input" type="password" placeholder="ghp_... or github_pat_...">
-            </div>
-            <div class="adm-field" style="display:flex;align-items:center;gap:8px">
-              <input id="gh-remember" type="checkbox">
-              <label for="gh-remember" style="margin:0;cursor:pointer">Remember token on this browser</label>
-            </div>
-            <div style="display:flex;gap:10px;flex-wrap:wrap">
-              <button type="button" id="gh-publish-btn" class="adm-btn adm-btn-gold">Publish All Changes to GitHub</button>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin:18px 0">
+              <button type="button" id="adm-export-zip-btn" class="adm-btn adm-btn-gold">Download Ready-to-Upload ZIP</button>
               <button type="button" id="adm-reset-preview" class="adm-btn adm-btn-outline">Reset Local Draft</button>
             </div>
-            <pre id="gh-log" style="margin-top:16px;background:#092840;color:#e2e8f0;padding:12px;border-radius:8px;font-size:.8rem;white-space:pre-wrap" hidden></pre>
+
+            <div style="background:#f8f5ed;border:1px solid var(--adm-line);border-radius:10px;padding:16px;margin-top:16px">
+              <h3 style="font-family:'Playfair Display',serif;color:var(--adm-navy);margin:0 0 8px;font-size:1.05rem">Strict Server Authentication (Hostinger / GoDaddy)</h3>
+              <p style="font-size:.84rem;color:var(--adm-muted);margin:0;line-height:1.55">
+                Browser-only passcodes can be inspected in DevTools, so for strict protection where visitors cannot access <code>admin.html</code> at all, enable <strong>HTTP Basic Auth (<code>.htpasswd</code>)</strong> in Hostinger hPanel / GoDaddy cPanel using the rules pre-written in your root <code>.htaccess</code> file.
+              </p>
+            </div>
+
+            <details style="margin-top:20px;border-top:1px solid var(--adm-line);padding-top:14px">
+              <summary style="cursor:pointer;font-weight:700;color:var(--adm-navy);font-size:.9rem">Optional: GitHub Auto-Sync (Only if hosting via GitHub)</summary>
+              <div style="margin-top:14px">
+                <div class="adm-grid-2">
+                  <div class="adm-field">
+                    <label for="gh-owner">GitHub Owner / Username</label>
+                    <input id="gh-owner" class="adm-input" type="text" value="krites143">
+                  </div>
+                  <div class="adm-field">
+                    <label for="gh-repo">Repository Name</label>
+                    <input id="gh-repo" class="adm-input" type="text" value="heyy.krites">
+                  </div>
+                </div>
+                <div class="adm-grid-2">
+                  <div class="adm-field">
+                    <label for="gh-branch">Branch</label>
+                    <input id="gh-branch" class="adm-input" type="text" value="main">
+                  </div>
+                  <div class="adm-field">
+                    <label for="gh-commit-msg">Commit Message</label>
+                    <input id="gh-commit-msg" class="adm-input" type="text" value="chore(admin): update catalog and pages">
+                  </div>
+                </div>
+                <div class="adm-field">
+                  <label for="gh-token">GitHub Personal Access Token</label>
+                  <input id="gh-token" class="adm-input" type="password" placeholder="ghp_... or github_pat_...">
+                </div>
+                <div class="adm-field" style="display:flex;align-items:center;gap:8px">
+                  <input id="gh-remember" type="checkbox">
+                  <label for="gh-remember" style="margin:0;cursor:pointer">Remember token on this browser</label>
+                </div>
+                <button type="button" id="gh-publish-btn" class="adm-btn adm-btn-outline">Push to GitHub</button>
+                <pre id="gh-log" style="margin-top:12px;background:#092840;color:#e2e8f0;padding:12px;border-radius:8px;font-size:.8rem;white-space:pre-wrap" hidden></pre>
+              </div>
+            </details>
           </div>
 
           <div style="display:flex;flex-direction:column;gap:18px">
             <div class="adm-panel">
-              <h2 style="font-family:'Playfair Display',serif;color:var(--adm-navy);margin-top:0">Queued Files &amp; Manual Export</h2>
+              <h2 style="font-family:'Playfair Display',serif;color:var(--adm-navy);margin-top:0">Queued Files &amp; Individual Export</h2>
               <div id="adm-pending-list"></div>
             </div>
 
             <div class="adm-panel">
-              <h3 style="font-family:'Playfair Display',serif;color:var(--adm-navy);margin-top:0">Admin Passcode (This Browser)</h3>
+              <h3 style="font-family:'Playfair Display',serif;color:var(--adm-navy);margin-top:0">Change Browser Passcode</h3>
               <form id="adm-pass-form" style="display:flex;gap:10px;align-items:end">
                 <div class="adm-field" style="flex:1;margin:0">
-                  <label for="adm-new-pass">New Passcode (min 6 chars)</label>
-                  <input id="adm-new-pass" class="adm-input" type="password" minlength="6" placeholder="Enter new passcode">
+                  <label for="adm-new-pass">New Passcode (min 8 chars)</label>
+                  <input id="adm-new-pass" class="adm-input" type="password" minlength="8" placeholder="Enter new private passcode">
                 </div>
                 <button type="submit" class="adm-btn">Update</button>
               </form>

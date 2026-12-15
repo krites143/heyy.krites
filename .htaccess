@@ -1,0 +1,41 @@
+# Kotwari International Ltd. — Hostinger / GoDaddy Apache Security & Caching
+Options -Indexes
+
+# Force HTTPS on live hosting
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{HTTPS} !=on
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+  # Block direct access to internal folders (.git, scripts)
+  RewriteRule ^(\.git|scripts)/ - [F,L]
+</IfModule>
+
+# Protect .htaccess and hidden files
+<FilesMatch "^\.">
+  Require all denied
+</FilesMatch>
+
+# ==============================================================================
+# STRICT SERVER-LEVEL ADMIN AUTHENTICATION (Hostinger / GoDaddy)
+# ------------------------------------------------------------------------------
+# To block all public visitors from accessing admin.html at the server level:
+# 1. Create a .htpasswd file in Hostinger hPanel / GoDaddy cPanel (or via htpasswd).
+# 2. Uncomment the 4 lines inside <FilesMatch> below and set AuthUserFile to
+#    your hosting home path (e.g., /home/u123456789/.htpasswd).
+# ==============================================================================
+<FilesMatch "^(admin\.html|kotwari-admin\.(js|css))$">
+  Header set X-Robots-Tag "noindex, nofollow"
+  Header set Cache-Control "no-store, no-cache, must-revalidate"
+  # AuthType Basic
+  # AuthName "Kotwari Restricted Admin Portal"
+  # AuthUserFile /home/YOUR_HOSTING_USER/.htpasswd
+  # Require valid-user
+</FilesMatch>
+
+# Security Headers
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>

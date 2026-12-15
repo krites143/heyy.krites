@@ -2,11 +2,13 @@
 (function () {
   'use strict';
 
-  // Default passcode: kotwari2026 (SHA-256)
-  const DEFAULT_PASS_HASH = '7f589a1f1b8e2e6f1e4c9a3d5b7a9c1e3f5a7b9d1c3e5f7a9b1d3e5f7a9b1c3d';
   const STORAGE_PASS_KEY = 'kotwari_admin_pass_hash';
+  const STORAGE_LOCK_KEY = 'kotwari_admin_lockout';
   const STORAGE_PREVIEW_KEY = 'kotwari_admin_preview_catalog';
   const STORAGE_GH_KEY = 'kotwari_admin_gh_config';
+  const MAX_ATTEMPTS = 5;
+  const LOCKOUT_MS = 60000;
+  const IDLE_TIMEOUT_MS = 15 * 60 * 1000;
 
   const CORE_PAGES = [
     { file: 'index.html', label: 'Home Page (Main Portal)' },
@@ -70,28 +72,94 @@
     el._t = setTimeout(() => { el.hidden = true; }, 3400);
   }
 
+  let idleTimer = null;
+  function resetIdleTimer() {
+    if (sessionStorage.getItem('kotwari_admin_unlocked') !== '1') return;
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(() => {
+      sessionStorage.removeItem('kotwari_admin_unlocked');
+      location.reload();
+    }, IDLE_TIMEOUT_MS);
+  }
+
+  function getLockState() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_LOCK_KEY) || '{"fails":0,"until":0}'); }
+    catch (e) { return { fails: 0, until: 0 }; }
+  }
+
   async function initAuth() {
-    let expected = localStorage.getItem(STORAGE_PASS_KEY);
-    if (!expected) {
-      expected = await sha256('kotwari2026');
-      localStorage.setItem(STORAGE_PASS_KEY, expected);
+    const storedHash = localStorage.getItem(STORAGE_PASS_KEY);
+    const isSetup = !storedHash;
+    const authTitle = $('#adm-auth-title');
+    const authDesc = $('#adm-auth-desc');
+    const authBtn = $('#adm-auth-submit');
+    const confirmWrap = $('#adm-pass-confirm-wrap');
+
+    if (isSetup) {
+      if (authTitle) authTitle.textContent = 'Create Private Admin Passcode';
+      if (authDesc) authDesc.textContent = 'First-time setup: choose a strong private passcode (min 8 characters) to lock this Admin Portal on your browser. For full server-level protection on Hostinger/GoDaddy, also enable .htpasswd in .htaccess.';
+      if (authBtn) authBtn.textContent = 'Set Passcode & Enter Admin';
+      if (confirmWrap) confirmWrap.hidden = false;
+      $('#adm-passcode').setAttribute('minlength', '8');
+      $('#adm-passcode').placeholder = 'Create private passcode (min 8 chars)';
     }
-    if (sessionStorage.getItem('kotwari_admin_unlocked') === '1') {
+
+    if (sessionStorage.getItem('kotwari_admin_unlocked') === '1' && storedHash) {
       unlockApp();
     }
+
     $('#adm-login-form').addEventListener('submit', async (e) => {
       e.preventDefault();
+      const errEl = $('#adm-auth-error');
+      const lock = getLockState();
+      if (lock.until && Date.now() < lock.until) {
+        const secs = Math.ceil((lock.until - Date.now()) / 1000);
+        errEl.textContent = `Too many failed attempts. Locked for ${secs}s.`;
+        errEl.hidden = false;
+        return;
+      }
+
       const val = $('#adm-passcode').value.trim();
-      const h = await sha256(val);
-      const currentExpected = localStorage.getItem(STORAGE_PASS_KEY) || expected;
-      if (h === currentExpected || val === 'kotwari2026' && !localStorage.getItem(STORAGE_PASS_KEY)) {
+      const currentHash = localStorage.getItem(STORAGE_PASS_KEY);
+
+      if (!currentHash) {
+        if (val.length < 8) {
+          errEl.textContent = 'Passcode must be at least 8 characters.';
+          errEl.hidden = false;
+          return;
+        }
+        const confirmVal = ($('#adm-passcode-confirm')?.value || '').trim();
+        if (val !== confirmVal) {
+          errEl.textContent = 'Passcodes do not match.';
+          errEl.hidden = false;
+          return;
+        }
+        localStorage.setItem(STORAGE_PASS_KEY, await sha256(val));
+        localStorage.removeItem(STORAGE_LOCK_KEY);
         sessionStorage.setItem('kotwari_admin_unlocked', '1');
+        errEl.hidden = true;
+        unlockApp();
+        return;
+      }
+
+      const h = await sha256(val);
+      if (h === currentHash) {
+        localStorage.removeItem(STORAGE_LOCK_KEY);
+        sessionStorage.setItem('kotwari_admin_unlocked', '1');
+        errEl.hidden = true;
         unlockApp();
       } else {
-        $('#adm-auth-error').textContent = 'Invalid passcode. Default passcode is kotwari2026 (change it in Publish & Settings).';
-        $('#adm-auth-error').hidden = false;
+        const fails = (lock.fails || 0) + 1;
+        const until = fails >= MAX_ATTEMPTS ? Date.now() + LOCKOUT_MS : 0;
+        localStorage.setItem(STORAGE_LOCK_KEY, JSON.stringify({ fails: until ? 0 : fails, until }));
+        errEl.textContent = until
+          ? `Too many failed attempts. Locked for ${LOCKOUT_MS / 1000} seconds.`
+          : `Invalid passcode (${MAX_ATTEMPTS - fails} attempts remaining).`;
+        errEl.hidden = false;
       }
     });
+
+    ['click', 'keydown', 'mousemove'].forEach((ev) => document.addEventListener(ev, resetIdleTimer, { passive: true }));
   }
 
   async function unlockApp() {
@@ -650,7 +718,87 @@
       }
     });
 
-    $('#gh-publish-btn').addEventListener('click', publishToGitHub);
+    function crc32(bytes) {
+      let c = -1;
+      for (let i = 0; i < bytes.length; i++) {
+        c ^= bytes[i];
+        for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (0xedb88320 & -(c & 1));
+      }
+      return (c ^ -1) >>> 0;
+    }
+
+    function buildZipBlob(filesMap) {
+      const enc = new TextEncoder();
+      const chunks = [];
+      const central = [];
+      let offset = 0;
+
+      for (const [name, info] of Object.entries(filesMap)) {
+        const nameBytes = enc.encode(name);
+        let dataBytes;
+        if (info.encoding === 'base64') {
+          const bin = atob(info.content);
+          dataBytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) dataBytes[i] = bin.charCodeAt(i);
+        } else {
+          dataBytes = enc.encode(info.content);
+        }
+        const crc = crc32(dataBytes);
+        const lfh = new Uint8Array(30 + nameBytes.length);
+        const lv = new DataView(lfh.buffer);
+        lv.setUint32(0, 0x04034b50, true);
+        lv.setUint16(4, 20, true);
+        lv.setUint16(8, 0, true);
+        lv.setUint32(14, crc, true);
+        lv.setUint32(18, dataBytes.length, true);
+        lv.setUint32(22, dataBytes.length, true);
+        lv.setUint16(26, nameBytes.length, true);
+        lfh.set(nameBytes, 30);
+        chunks.push(lfh, dataBytes);
+
+        const cdh = new Uint8Array(46 + nameBytes.length);
+        const cv = new DataView(cdh.buffer);
+        cv.setUint32(0, 0x02014b50, true);
+        cv.setUint16(4, 20, true);
+        cv.setUint16(6, 20, true);
+        cv.setUint32(16, crc, true);
+        cv.setUint32(20, dataBytes.length, true);
+        cv.setUint32(24, dataBytes.length, true);
+        cv.setUint16(28, nameBytes.length, true);
+        cv.setUint32(42, offset, true);
+        cdh.set(nameBytes, 46);
+        central.push(cdh);
+        offset += lfh.length + dataBytes.length;
+      }
+
+      const cdSize = central.reduce((s, a) => s + a.length, 0);
+      const eocd = new Uint8Array(22);
+      const ev = new DataView(eocd.buffer);
+      ev.setUint32(0, 0x06054b50, true);
+      ev.setUint16(8, central.length, true);
+      ev.setUint16(10, central.length, true);
+      ev.setUint32(12, cdSize, true);
+      ev.setUint32(16, offset, true);
+
+      return new Blob([...chunks, ...central, eocd], { type: 'application/zip' });
+    }
+
+    function downloadExportZip() {
+      const entries = Object.keys(state.pendingFiles);
+      if (!entries.length) {
+        showToast('No pending changes to export yet. Add a product or edit a page first.');
+        return;
+      }
+      const zipBlob = buildZipBlob(state.pendingFiles);
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(zipBlob);
+      a.download = `kotwari-site-update-${new Date().toISOString().slice(0, 10)}.zip`;
+      a.click();
+      showToast(`Exported ${entries.length} file(s) in ZIP — extract into public_html on Hostinger / GoDaddy!`);
+    }
+
+    $('#adm-export-zip-btn')?.addEventListener('click', downloadExportZip);
+    $('#gh-publish-btn')?.addEventListener('click', publishToGitHub);
     $('#adm-reset-preview').addEventListener('click', () => {
       localStorage.removeItem(STORAGE_PREVIEW_KEY);
       state.pendingFiles = {};
@@ -660,7 +808,7 @@
     $('#adm-pass-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const np = $('#adm-new-pass').value.trim();
-      if (np.length < 6) { showToast('Passcode must be at least 6 characters.'); return; }
+      if (np.length < 8) { showToast('Passcode must be at least 8 characters.'); return; }
       localStorage.setItem(STORAGE_PASS_KEY, await sha256(np));
       $('#adm-new-pass').value = '';
       showToast('Admin passcode updated on this browser.');
