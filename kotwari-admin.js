@@ -250,13 +250,20 @@
 
     grid.innerHTML = filtered.map((p) => {
       const isPub = p.published !== false;
+      const isNewAdded = !p.restocked && p.addedAt && (Date.now() - Date.parse(p.addedAt) <= 3 * 86400000);
+      const statusTag = p.restocked
+        ? '<span class="adm-badge" style="background:#c5a15b;color:#092840">Restocked</span>'
+        : (isNewAdded ? '<span class="adm-badge adm-badge-ok">New Added (3d)</span>' : '');
       return `
         <article class="adm-product-card ${isPub ? '' : 'is-hidden'}">
           <img class="adm-product-img" src="${esc(resolveImgSrc(p.primaryImage))}" alt="${esc(p.name)}" loading="lazy">
           <div class="adm-product-body">
             <div class="adm-product-meta">
               <span class="adm-badge">${esc(p.category)}</span>
-              <span class="adm-badge ${isPub ? 'adm-badge-ok' : 'adm-badge-muted'}">${isPub ? 'Published' : 'Hidden'}</span>
+              <span style="display:flex;gap:6px;align-items:center">
+                ${statusTag}
+                <span class="adm-badge ${isPub ? 'adm-badge-ok' : 'adm-badge-muted'}">${isPub ? 'Published' : 'Hidden'}</span>
+              </span>
             </div>
             <h3 class="adm-product-title">${esc(p.name)}</h3>
             <p class="adm-product-sub">${esc(p.subtitle || '')}</p>
@@ -287,6 +294,7 @@
     $('#p-img-path').value = product?.primaryImage || '';
     $('#p-halal').checked = product ? !!product.halal : true;
     $('#p-published').checked = product ? product.published !== false : true;
+    $('#p-restocked').checked = product ? !!product.restocked : false;
     $('#p-origin').value = product?.specs?.Origin || 'India';
     $('#p-shelf').value = product?.specs?.['Shelf Life'] || '12 Months from Packaging';
     $('#p-img-preview').src = resolveImgSrc(product?.primaryImage || 'kotwari_emblem_new.png');
@@ -391,6 +399,8 @@
       },
       halal: $('#p-halal').checked,
       published: $('#p-published').checked,
+      restocked: $('#p-restocked').checked,
+      addedAt: isNew ? new Date().toISOString() : (existing?.addedAt || ''),
       modified: true
     };
 

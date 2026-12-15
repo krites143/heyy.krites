@@ -18,6 +18,14 @@
     }));
 
     const map = new Map(rows.map(p=>[p.filename,p]));
+    const resolveBadge = (p) => {
+      if(p && p.restocked) return 'Restocked';
+      if(p && p.addedAt){
+        const ageMs = Date.now() - Date.parse(p.addedAt);
+        if(!isNaN(ageMs) && ageMs >= 0 && ageMs <= 3 * 86400000) return 'New Added';
+      }
+      return (p && (p.badge || p.categoryLabel || p.category)) || '';
+    };
     const page = location.pathname.split('/').pop() || 'index.html';
     const categories = { 'fmcg.html':['spices','staples','snacks','pickles','oils','beverages'], 'dairy.html':['dairy'], 'eggs.html':['eggs'], 'water.html':['water'] };
     const el = (tag,text)=>{const n=document.createElement(tag);if(text)n.textContent=text;return n};
@@ -62,10 +70,25 @@
 
     if(categories[page]){
       for(const a of document.querySelectorAll('a[href^="product-"]')){
-        const p = map.get(a.getAttribute('href'));
+        const href = a.getAttribute('href');
+        const p = map.get(href);
         if(!p || p.modified){
           const card = a.closest('article,.product-card,.related-card,.catalog-card,.product-box');
           if(card) card.hidden = true; else a.hidden = true;
+        } else {
+          const card = a.closest('.product-box');
+          const badgeLabel = resolveBadge(p);
+          if(card && (badgeLabel === 'New Added' || badgeLabel === 'Restocked')){
+            const catSpan = card.querySelector('.product-box-cat');
+            if(catSpan && !catSpan.dataset.labeled){
+              catSpan.dataset.labeled = '1';
+              const tag = el('span', badgeLabel);
+              tag.style.cssText = badgeLabel === 'New Added'
+                ? 'display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:#1b6e44;color:#fff;font-size:.7rem;font-weight:700;vertical-align:middle'
+                : 'display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:#c5a15b;color:#092840;font-size:.7rem;font-weight:700;vertical-align:middle';
+              catSpan.append(tag);
+            }
+          }
         }
       }
 
@@ -82,7 +105,8 @@
         img.loading = 'lazy';
         const body = el('div');
         body.className = 'product-box-body';
-        const cat = el('span', (p.badge || p.categoryLabel || p.category) + ' • ' + (p.brand || 'Kotwari'));
+        const badgeText = resolveBadge(p);
+        const cat = el('span', badgeText + ' • ' + (p.brand || 'Kotwari'));
         cat.className = 'product-box-cat';
         const title = el('h4', p.name);
         const sub = el('p', p.subtitle || p.desc || '');

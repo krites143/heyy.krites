@@ -1175,7 +1175,9 @@
                       "Certification":  "FSSAI / Halal Certified / Export Grade"
                   },
         "halal":  true,
-        "status":  "New Launch"
+        "status":  "New Launch",
+        "addedAt":  "2026-12-16T00:00:00+05:30",
+        "restocked":  false
     },
     {
         "id":  "kotwari-navratan-namkeen",
@@ -1211,7 +1213,9 @@
                       "Certification":  "FSSAI / Halal Certified / Export Grade"
                   },
         "halal":  true,
-        "status":  "New Launch"
+        "status":  "New Launch",
+        "addedAt":  "2026-12-16T00:00:00+05:30",
+        "restocked":  false
     },
     {
         "id":  "kotwari-ratlami-sev-namkeen",
@@ -1247,7 +1251,9 @@
                       "Certification":  "FSSAI / Halal Certified / Export Grade"
                   },
         "halal":  true,
-        "status":  "New Launch"
+        "status":  "New Launch",
+        "addedAt":  "2026-12-16T00:00:00+05:30",
+        "restocked":  false
     },
     {
         "id":  "kotwari-punjabi-mix-namkeen",
@@ -1283,7 +1289,9 @@
                       "Certification":  "FSSAI / Halal Certified / Export Grade"
                   },
         "halal":  true,
-        "status":  "New Launch"
+        "status":  "New Launch",
+        "addedAt":  "2026-12-16T00:00:00+05:30",
+        "restocked":  false
     },
     {
         "id":  "kotwari-aloo-finger-chips",
@@ -1319,6 +1327,8 @@
                       "Certification":  "FSSAI / Halal Certified / Export Grade"
                   },
         "halal":  true,
-        "status":  "New Launch"
+        "status":  "New Launch",
+        "addedAt":  "2026-12-16T00:00:00+05:30",
+        "restocked":  false
     }
 ]

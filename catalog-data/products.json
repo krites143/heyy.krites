@@ -1207,7 +1207,9 @@
                   },
         "halal":  true,
         "status":  "New Launch",
-        "published":  true
+        "published":  true,
+        "addedAt":  "2026-12-16T00:00:00+05:30",
+        "restocked":  false
     },
     {
         "id":  "kotwari-navratan-namkeen",
@@ -1244,7 +1246,9 @@
                   },
         "halal":  true,
         "status":  "New Launch",
-        "published":  true
+        "published":  true,
+        "addedAt":  "2026-12-16T00:00:00+05:30",
+        "restocked":  false
     },
     {
         "id":  "kotwari-ratlami-sev-namkeen",
@@ -1281,7 +1285,9 @@
                   },
         "halal":  true,
         "status":  "New Launch",
-        "published":  true
+        "published":  true,
+        "addedAt":  "2026-12-16T00:00:00+05:30",
+        "restocked":  false
     },
     {
         "id":  "kotwari-punjabi-mix-namkeen",
@@ -1318,7 +1324,9 @@
                   },
         "halal":  true,
         "status":  "New Launch",
-        "published":  true
+        "published":  true,
+        "addedAt":  "2026-12-16T00:00:00+05:30",
+        "restocked":  false
     },
     {
         "id":  "kotwari-aloo-finger-chips",
@@ -1355,6 +1363,8 @@
                   },
         "halal":  true,
         "status":  "New Launch",
-        "published":  true
+        "published":  true,
+        "addedAt":  "2026-12-16T00:00:00+05:30",
+        "restocked":  false
     }
 ]

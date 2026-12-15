@@ -5095,6 +5095,7 @@
       {
         category: 'snacks',
         id: 'kotwari-aloo-bhujiya-namkeen',
+        addedAt: '2026-12-16T00:00:00+05:30',
         page: 'product-kotwari-aloo-bhujiya-namkeen.html',
         name: t('Aloo Bhujiya Namkeen (Arabian Choice)', 'आलू भुजिया नमकीन (अरेबियन चॉइस)', 'آلو بهوجيا نامكين (الاختيار العربي)'),
         sub: t('Crispy Golden Potato & Gram Flour Sev · 250g & 500g Luxury Canister', 'Crispy Golden Potato & Gram Flour Sev · 250g & 500g Luxury Canister', 'Crispy Golden Potato & Gram Flour Sev · 250g & 500g Luxury Canister'),
@@ -5109,6 +5110,7 @@
       {
         category: 'snacks',
         id: 'kotwari-navratan-namkeen',
+        addedAt: '2026-12-16T00:00:00+05:30',
         page: 'product-kotwari-navratan-namkeen.html',
         name: t('Navratan Namkeen (Arabian Choice)', 'नवरत्न नमकीन (अरेबियन चॉइस)', 'ناوراتان نامكين (الاختيار العربي)'),
         sub: t('Nine-Ingredient Royal Blend of Sev, Nuts, Lentils & Spices · 250g & 500g', 'Nine-Ingredient Royal Blend of Sev, Nuts, Lentils & Spices · 250g & 500g', 'Nine-Ingredient Royal Blend of Sev, Nuts, Lentils & Spices · 250g & 500g'),
@@ -5123,6 +5125,7 @@
       {
         category: 'snacks',
         id: 'kotwari-ratlami-sev-namkeen',
+        addedAt: '2026-12-16T00:00:00+05:30',
         page: 'product-kotwari-ratlami-sev-namkeen.html',
         name: t('Ratlami Sev Namkeen (Arabian Choice)', 'रतलामी सेव नमकीन (अरेबियन चॉइस)', 'راتلامي سيف نامكين (الاختيار العربي)'),
         sub: t('Authentic Clove & Black Pepper Spiced Besan Sev · 250g & 500g Canister', 'Authentic Clove & Black Pepper Spiced Besan Sev · 250g & 500g Canister', 'Authentic Clove & Black Pepper Spiced Besan Sev · 250g & 500g Canister'),
@@ -5137,6 +5140,7 @@
       {
         category: 'snacks',
         id: 'kotwari-punjabi-mix-namkeen',
+        addedAt: '2026-12-16T00:00:00+05:30',
         page: 'product-kotwari-punjabi-mix-namkeen.html',
         name: t('Punjabi Mix Namkeen (Arabian Choice)', 'पंजाबी मिक्स नमकीन (अरेबियन चॉइस)', 'بنغابي ميكس نامكين (الاختيار العربي)'),
         sub: t('Hearty Spiced Lentils, Cashews, Sev & Peanuts · 250g & 500g Canister', 'Hearty Spiced Lentils, Cashews, Sev & Peanuts · 250g & 500g Canister', 'Hearty Spiced Lentils, Cashews, Sev & Peanuts · 250g & 500g Canister'),
@@ -5151,6 +5155,7 @@
       {
         category: 'snacks',
         id: 'kotwari-aloo-finger-chips',
+        addedAt: '2026-12-16T00:00:00+05:30',
         page: 'product-kotwari-aloo-finger-chips.html',
         name: t('Aloo Finger Chips (Arabian Choice)', 'आलू फिंगर चिप्स (अरेबियन चॉइस)', 'أصابع رقائق البطاطس (الاختيار العربي)'),
         sub: t('Golden Crisp Herb-Seasoned Potato Finger Chips · 250g & 500g Canister', 'Golden Crisp Herb-Seasoned Potato Finger Chips · 250g & 500g Canister', 'Golden Crisp Herb-Seasoned Potato Finger Chips · 250g & 500g Canister'),
@@ -5222,7 +5227,17 @@
     const roles = () => [
       ['Farmer', t('Farmer', 'किसान', 'مزارع')], ['FPO', t('FPO', 'किसान उत्पादक संगठन', 'منظمة منتجين')], ['Distributor', t('Distributor', 'वितरक', 'موزع')], ['Retailer', t('Retailer', 'रिटेलर', 'تاجر تجزئة')], ['Franchise', t('Franchise partner', 'फ्रेंचाइज़ पार्टनर', 'شريك امتياز')], ['Supplier', t('Supplier', 'आपूर्तिकर्ता', 'مورد')], ['Processing', t('Processing partner', 'प्रोसेसिंग पार्टनर', 'شريك معالجة')], ['Logistics', t('Logistics partner', 'लॉजिस्टिक्स पार्टनर', 'شريك لوجستي')], ['Institutional', t('Institutional buyer', 'संस्थागत खरीदार', 'مشتر مؤسسي')], ['Export', t('Exporter / Importer', 'निर्यातक / आयातक', 'مصدر / مستورد')], ['Investor', t('Investor / Strategic partner', 'निवेशक / रणनीतिक पार्टनर', 'مستثمر / شريك استراتيجي')], ['Corporate', t('Corporate / Media', 'कॉर्पोरेट / मीडिया', 'الشركات / الإعلام')]
     ];
-    const productData = () => { const original = originalProductData(); if (!window.KotwariCatalog) return original; return window.KotwariCatalog.map(p => { const old = original.find(x => x.id === p.id); if (!p.modified && old) return old; const e = escapeHTML; return { id: p.id, category: p.category, page: p.filename, name: e((language === 'hi' && p.nameHi) || (language === 'ar' && p.nameAr) || p.name), sub: e(p.subtitle || ''), desc: e(p.desc || ''), img: p.primaryImage, detailImg: (p.galleryImages || [])[1] || '', badge: e(p.badge || ''), tags: (p.tags || []).map(e), packs: e(p.packs || ''), halal: !!p.halal }; }); };
+    const resolveProductBadge = (p) => {
+      if (p && p.restocked) return t('Restocked', 'रीस्टॉक किया गया', 'أُعيد توفيره');
+      if (p && p.addedAt) {
+        const ageMs = Date.now() - Date.parse(p.addedAt);
+        if (!isNaN(ageMs) && ageMs >= 0 && ageMs <= 3 * 86400000) {
+          return t('New Added', 'नया जोड़ा गया', 'مضاف حديثاً');
+        }
+      }
+      return (p && p.badge) ? p.badge : '';
+    };
+    const productData = () => { const original = originalProductData(); if (!window.KotwariCatalog) return original.map(p => ({ ...p, badge: resolveProductBadge(p) })); return window.KotwariCatalog.map(p => { const old = original.find(x => x.id === p.id); if (!p.modified && old) return { ...old, addedAt: p.addedAt || old.addedAt, restocked: !!(p.restocked || old.restocked), badge: resolveProductBadge({ ...old, addedAt: p.addedAt || old.addedAt, restocked: !!(p.restocked || old.restocked) }) }; const e = escapeHTML; const mapped = { id: p.id, category: p.category, page: p.filename, name: e((language === 'hi' && p.nameHi) || (language === 'ar' && p.nameAr) || p.name), sub: e(p.subtitle || ''), desc: e(p.desc || ''), img: p.primaryImage, detailImg: (p.galleryImages || [])[1] || '', badge: e(p.badge || ''), addedAt: p.addedAt || '', restocked: !!p.restocked, tags: (p.tags || []).map(e), packs: e(p.packs || ''), halal: !!p.halal }; mapped.badge = resolveProductBadge(mapped); return mapped; }); };
     function brand(href = '#home') { return `<a class="brand" href="${href}"><img class="brand-emblem-img" src="kotwari_emblem_new.png" alt="Kotwari wheat and leaf emblem" width="44" height="44" loading="lazy" decoding="async"><span class="brand-name">Kotwari<sup>&trade;</sup></span><small class="brand-tag">Gao Se Global Tak</small></a>` }
     function cta(role, text) { return `<a class="btn" href="#partners" data-role="${role}">${text || labels().enquire} <span aria-hidden="true">↗</span></a>` }
     function sectionTitle(kicker, title) { return `<div class="section-head"><div><p class="eyebrow">${kicker}</p><h2>${title}</h2></div></div>` }
