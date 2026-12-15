@@ -31,3 +31,7 @@ model_capabilities.yaml
 scripts/search_repo.*
 scripts/setup_search.*
 scripts/validate-*
+
+# Client Delivery Packages (Local Only - Do Not Publish to GitHub)
+client-delivery-1-without-database/
+client-delivery-2-with-database/
