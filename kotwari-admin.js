@@ -5,6 +5,7 @@
   const STORAGE_PASS_KEY = 'kotwari_admin_pass_hash';
   const STORAGE_LOCK_KEY = 'kotwari_admin_lockout';
   const STORAGE_PREVIEW_KEY = 'kotwari_admin_preview_catalog';
+  const STORAGE_PREVIEW_IMGS_KEY = 'kotwari_admin_preview_images';
   const STORAGE_GH_KEY = 'kotwari_admin_gh_config';
   const MAX_ATTEMPTS = 5;
   const LOCKOUT_MS = 60000;
@@ -607,6 +608,7 @@
       log.textContent += `SUCCESS! Committed ${entries.length} file(s): ${newCommit.sha.slice(0, 7)}\nYour static host will redeploy automatically.`;
       state.pendingFiles = {};
       localStorage.removeItem(STORAGE_PREVIEW_KEY);
+      localStorage.removeItem(STORAGE_PREVIEW_IMGS_KEY);
       renderStats();
       renderPageList();
       renderPendingQueue();
@@ -672,6 +674,11 @@
         const dataUrl = reader.result;
         const base64 = String(dataUrl).split(',')[1];
         state.previewImages[targetPath] = dataUrl;
+        try {
+          const savedImgs = JSON.parse(localStorage.getItem(STORAGE_PREVIEW_IMGS_KEY) || '{}');
+          savedImgs[targetPath] = dataUrl;
+          localStorage.setItem(STORAGE_PREVIEW_IMGS_KEY, JSON.stringify(savedImgs));
+        } catch (err) {}
         state.pendingFiles[targetPath] = {
           content: base64,
           encoding: 'base64',
@@ -801,6 +808,7 @@
     $('#gh-publish-btn')?.addEventListener('click', publishToGitHub);
     $('#adm-reset-preview').addEventListener('click', () => {
       localStorage.removeItem(STORAGE_PREVIEW_KEY);
+      localStorage.removeItem(STORAGE_PREVIEW_IMGS_KEY);
       state.pendingFiles = {};
       loadCatalog().then(() => { renderStats(); renderProducts(); renderPendingQueue(); showToast('Local draft preview cleared.'); });
     });

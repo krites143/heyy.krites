@@ -6752,8 +6752,13 @@ ${sectionTitle(t('Frequently Asked Questions', 'अक्सर पूछे ज
         const previewRaw = localStorage.getItem("kotwari_admin_preview_catalog");
         if (previewRaw) {
           const parsed = JSON.parse(previewRaw);
+          const previewImgs = JSON.parse(localStorage.getItem("kotwari_admin_preview_images") || "{}");
           if (Array.isArray(parsed) && parsed.length) {
-            window.KotwariCatalog = parsed.filter(x => x && x.published !== false);
+            window.KotwariCatalog = parsed.filter(x => x && x.published !== false).map(p => ({
+              ...p,
+              primaryImage: previewImgs[p.primaryImage] || p.primaryImage,
+              galleryImages: (p.galleryImages || []).map(g => previewImgs[g] || g)
+            }));
             render();
             return;
           }

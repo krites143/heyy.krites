@@ -10,7 +10,12 @@
       if(!res.ok) return;
       rows = await res.json();
     }
-    rows = rows.filter(p => p && p.published !== false);
+    const previewImgs = (()=>{ try{ return JSON.parse(localStorage.getItem('kotwari_admin_preview_images')||'{}'); }catch(e){ return {}; } })();
+    rows = rows.filter(p => p && p.published !== false).map(p => ({
+      ...p,
+      primaryImage: previewImgs[p.primaryImage] || p.primaryImage,
+      galleryImages: (p.galleryImages||[]).map(g => previewImgs[g] || g)
+    }));
     const map = new Map(rows.map(p=>[p.filename,p]));
     const page = location.pathname.split('/').pop();
     const categories = { 'fmcg.html':['spices','staples','snacks','pickles','oils','beverages'], 'dairy.html':['dairy'], 'eggs.html':['eggs'], 'water.html':['water'] };
