@@ -1,6 +1,91 @@
-(async()=>{try{const res=await fetch('catalog.php',{cache:'no-store'});if(!res.ok)return;const rows=await res.json();const map=new Map(rows.map(p=>[p.filename,p]));const page=location.pathname.split('/').pop();const categories={ 'fmcg.html':['spices','staples','snacks','pickles','oils','beverages'],'dairy.html':['dairy'],'eggs.html':['eggs'],'water.html':['water']};
-const el=(tag,text)=>{const n=document.createElement(tag);if(text)n.textContent=text;return n};
-if(page.startsWith('product-')&&!map.has(page)){document.querySelector('main').replaceChildren(el('h1','This product is no longer available.'));return;}
-if(page.startsWith('product-')&&map.get(page)?.modified){const p=map.get(page);const set=(q,v)=>{const n=document.querySelector(q);if(n)n.textContent=v||''};set('.product-title',p.name);set('.product-sub',p.subtitle);set('.product-desc',p.desc);set('.badge-overlay',p.badge);set('.packs-box p',p.packs);set('.brand-pill',p.brand);const hb=document.querySelector('.halal-badge');if(hb)hb.hidden=!p.halal;const main=document.querySelector('#mainImage');if(main){main.src=p.primaryImage;main.alt=p.name;}const thumbs=document.querySelector('.gallery-thumbs');if(thumbs){thumbs.replaceChildren();for(const src of p.galleryImages||[]){const b=el('button');b.type='button';b.className='thumb-btn';b.dataset.img=src;const i=el('img');i.src=src;i.alt=p.name;b.append(i);b.onclick=()=>{if(typeof switchImage==='function')switchImage(src,b);else main.src=src};thumbs.append(b)}}const tags=document.querySelector('.spec-tags');if(tags){tags.replaceChildren();for(const t of p.tags||[]){const n=el('span',t);n.className='spec-pill';tags.append(n)}}if(p.id.startsWith('custom-')){document.querySelector('.specs-table')?.remove();document.querySelectorAll('.related-card').forEach(n=>n.remove());document.querySelectorAll('.cta-group a').forEach(a=>{if(a.href.includes('wa.me'))a.href='https://wa.me/919978648583?text='+encodeURIComponent('Enquiry: '+p.name);else if(a.href.startsWith('mailto:'))a.href='mailto:kotwarigroup18@gmail.com?subject='+encodeURIComponent('Enquiry: '+p.name)}); }document.title=p.name+' | Kotwari';}
-if(categories[page]){for(const a of document.querySelectorAll('a[href^="product-"]')){const p=map.get(a.getAttribute('href'));if(!p||p.modified){const card=a.closest('article,.product-card,.related-card,.catalog-card');if(card)card.hidden=true;else a.hidden=true;}}const section=el('section');section.className='live-catalog';section.append(el('h2','Updated product catalogue'));const grid=el('div');grid.className='live-catalog-grid';for(const p of rows.filter(p=>categories[page].includes(p.category))){const a=el('a');a.className='live-catalog-card';a.href=p.filename;const i=el('img');i.src=p.primaryImage;i.alt=p.name;i.loading='lazy';a.append(i,el('h3',p.name),el('p',p.subtitle),el('span','View product →'));grid.append(a)}section.append(grid);document.querySelector('main')?.append(section);}
-}catch(e){console.warn('Catalogue unavailable',e)}})();
+(async()=>{
+  try{
+    let rows = null;
+    const previewRaw = localStorage.getItem('kotwari_admin_preview_catalog');
+    if(previewRaw){
+      try{ rows = JSON.parse(previewRaw); }catch(e){}
+    }
+    if(!Array.isArray(rows)){
+      const res = await fetch('catalog-data/products.json',{cache:'no-store'});
+      if(!res.ok) return;
+      rows = await res.json();
+    }
+    rows = rows.filter(p => p && p.published !== false);
+    const map = new Map(rows.map(p=>[p.filename,p]));
+    const page = location.pathname.split('/').pop();
+    const categories = { 'fmcg.html':['spices','staples','snacks','pickles','oils','beverages'], 'dairy.html':['dairy'], 'eggs.html':['eggs'], 'water.html':['water'] };
+    const el = (tag,text)=>{const n=document.createElement(tag);if(text)n.textContent=text;return n};
+    if(page.startsWith('product-') && !map.has(page)){
+      const mainEl = document.querySelector('main');
+      if(mainEl) mainEl.replaceChildren(el('h1','This product is no longer available.'));
+      return;
+    }
+    if(page.startsWith('product-') && map.get(page)?.modified){
+      const p = map.get(page);
+      const set = (q,v)=>{const n=document.querySelector(q);if(n)n.textContent=v||''};
+      set('.product-title',p.name);
+      set('.product-sub',p.subtitle);
+      set('.product-desc',p.desc);
+      set('.badge-overlay',p.badge);
+      set('.packs-box p',p.packs);
+      set('.brand-pill',p.brand);
+      const hb = document.querySelector('.halal-badge');
+      if(hb) hb.hidden = !p.halal;
+      const main = document.querySelector('#mainImage');
+      if(main){ main.src = p.primaryImage; main.alt = p.name; }
+      const thumbs = document.querySelector('.gallery-thumbs');
+      if(thumbs){
+        thumbs.replaceChildren();
+        for(const src of p.galleryImages||[]){
+          const b = el('button'); b.type='button'; b.className='thumb-btn'; b.dataset.img=src;
+          const i = el('img'); i.src=src; i.alt=p.name;
+          b.append(i);
+          b.onclick = ()=>{ if(typeof switchImage==='function') switchImage(src,b); else if(main) main.src=src; };
+          thumbs.append(b);
+        }
+      }
+      const tags = document.querySelector('.spec-tags');
+      if(tags){
+        tags.replaceChildren();
+        for(const t of p.tags||[]){ const n=el('span',t); n.className='spec-pill'; tags.append(n); }
+      }
+      if(String(p.id).startsWith('custom-')){
+        document.querySelector('.specs-table')?.remove();
+        document.querySelectorAll('.related-card').forEach(n=>n.remove());
+        document.querySelectorAll('.cta-group a').forEach(a=>{
+          if(a.href.includes('wa.me')) a.href='https://wa.me/919978648583?text='+encodeURIComponent('Enquiry: '+p.name);
+          else if(a.href.startsWith('mailto:')) a.href='mailto:kotwarigroup18@gmail.com?subject='+encodeURIComponent('Enquiry: '+p.name);
+        });
+      }
+      document.title = p.name + ' | Kotwari';
+    }
+    if(categories[page]){
+      for(const a of document.querySelectorAll('a[href^="product-"]')){
+        const p = map.get(a.getAttribute('href'));
+        if(!p || p.modified){
+          const card = a.closest('article,.product-card,.related-card,.catalog-card,.product-box');
+          if(card) card.hidden = true; else a.hidden = true;
+        }
+      }
+      const customOrModified = rows.filter(p => categories[page].includes(p.category) && (p.modified || !document.querySelector('a[href="'+p.filename+'"]')));
+      if(customOrModified.length > 0){
+        const section = el('section');
+        section.className = 'live-catalog wrap';
+        section.style.padding = '48px 0';
+        section.append(el('h2','Updated Product Catalogue'));
+        const grid = el('div');
+        grid.className = 'live-catalog-grid';
+        for(const p of customOrModified){
+          const a = el('a'); a.className='live-catalog-card'; a.href=p.filename;
+          const i = el('img'); i.src=p.primaryImage; i.alt=p.name; i.loading='lazy';
+          a.append(i, el('h3',p.name), el('p',p.subtitle), el('span','View product →'));
+          grid.append(a);
+        }
+        section.append(grid);
+        document.querySelector('main')?.append(section);
+      }
+    }
+  }catch(e){
+    console.warn('Catalogue unavailable',e);
+  }
+})();

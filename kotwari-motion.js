@@ -413,14 +413,17 @@
   // 9. ENTERPRISE MOBILE NAVIGATION SYSTEM
   // ═══════════════════════════════════════════════════════════════
   var mobileMenuState = {
-    isOpen: false
+    isOpen: false,
+    nav: null,
+    btn: null,
+    backdrop: null
   };
 
   function updateMobileMenuUI(isOpen) {
     mobileMenuState.isOpen = isOpen;
-    var nav = document.querySelector('nav#navigation, header nav, .header-nav, .nav-menu');
-    var btn = document.querySelector('.menu, .mobile-nav-toggle, #menuToggle, #mobileNavToggle, [aria-controls="navigation"]');
-    var backdrop = document.getElementById('kmNavBackdrop');
+    var nav = mobileMenuState.nav || document.querySelector('nav#navigation, header nav, .header-nav, .nav-menu');
+    var btn = mobileMenuState.btn || document.querySelector('.menu, .mobile-nav-toggle, #menuToggle, #mobileNavToggle, [aria-controls="navigation"]');
+    var backdrop = mobileMenuState.backdrop || document.getElementById('kmNavBackdrop');
     var header = document.querySelector('header');
 
     if (btn) {
@@ -471,19 +474,56 @@
   }
 
   function toggleMobileMenu() {
-    var nav = document.querySelector('nav#navigation, header nav, .header-nav, .nav-menu');
+    var nav = mobileMenuState.nav || document.querySelector('nav#navigation, header nav, .header-nav, .nav-menu');
     var isOpen = nav ? (nav.classList.contains('open') || nav.classList.contains('mobile-open') || nav.classList.contains('is-open')) : mobileMenuState.isOpen;
     updateMobileMenuUI(!isOpen);
   }
 
   function syncMenuFromDOM() {
-    var nav = document.querySelector('nav#navigation, header nav, .header-nav, .nav-menu');
+    var nav = mobileMenuState.nav || document.querySelector('nav#navigation, header nav, .header-nav, .nav-menu');
+    var btn = mobileMenuState.btn || document.querySelector('.menu, .mobile-nav-toggle, #menuToggle, #mobileNavToggle, [aria-controls="navigation"]');
+    var backdrop = mobileMenuState.backdrop || document.getElementById('kmNavBackdrop');
+    var header = document.querySelector('header');
     if (!nav) return;
+
     var isOpen = nav.classList.contains('open') || nav.classList.contains('mobile-open') || nav.classList.contains('is-open');
-    updateMobileMenuUI(isOpen);
+    mobileMenuState.isOpen = isOpen;
+
+    if (btn) {
+      btn.setAttribute('aria-expanded', String(isOpen));
+      var textEl = btn.querySelector('.km-menu-text');
+      if (textEl) {
+        var lang = document.documentElement.lang || 'en';
+        var labels = {
+          en: { menu: 'Menu', close: 'Close' },
+          hi: { menu: 'मेनू', close: 'बंद करें' },
+          ar: { menu: 'القائمة', close: 'إغلاق' }
+        };
+        var current = labels[lang] || labels.en;
+        textEl.textContent = isOpen ? current.close : current.menu;
+      }
+    }
+
+    if (header) {
+      header.classList.toggle('km-nav-active', isOpen);
+    }
+
+    if (backdrop) {
+      backdrop.classList.toggle('is-active', isOpen);
+    }
+
+    document.body.classList.toggle('km-nav-locked', isOpen);
+    document.documentElement.classList.toggle('km-nav-locked', isOpen);
   }
 
   function initMobileMenuPolish() {
+    var menuBtn = document.querySelector('.menu, .mobile-nav-toggle, #menuToggle, #mobileNavToggle, [aria-controls="navigation"], .menu-toggle');
+    var nav = document.querySelector('nav#navigation, header nav, .header-nav, .nav-menu');
+    if (!menuBtn && !nav) return;
+
+    mobileMenuState.btn = menuBtn;
+    mobileMenuState.nav = nav;
+
     // Create or locate the backdrop overlay
     var backdrop = document.getElementById('kmNavBackdrop');
     if (!backdrop) {
@@ -493,35 +533,38 @@
       backdrop.setAttribute('aria-hidden', 'true');
       document.body.appendChild(backdrop);
     }
+    mobileMenuState.backdrop = backdrop;
 
-    // Global Event Delegation for mobile menu toggles
-    if (!window._kmNavDelegationBound) {
-      window._kmNavDelegationBound = true;
-      document.addEventListener('click', function (e) {
-        // 1. Tapping backdrop closes menu
-        if (e.target && (e.target.id === 'kmNavBackdrop' || e.target.classList.contains('km-nav-backdrop'))) {
+    // Listen to backdrop click
+    if (!backdrop.dataset.kmBound) {
+      backdrop.dataset.kmBound = 'true';
+      backdrop.addEventListener('click', function () {
+        closeMobileMenu();
+      });
+    }
+
+    // Button click coordination
+    if (menuBtn && !menuBtn.dataset.kmBound) {
+      menuBtn.dataset.kmBound = 'true';
+      menuBtn.addEventListener('click', function (e) {
+        if (menuBtn.classList.contains('menu') && !menuBtn.classList.contains('mobile-nav-toggle')) {
           e.preventDefault();
-          closeMobileMenu();
-          return;
+          e.stopPropagation();
+          toggleMobileMenu();
+        } else {
+          setTimeout(syncMenuFromDOM, 10);
         }
+      });
+    }
 
-        // 2. Tapping any link inside open mobile navigation closes menu
-        var navLink = e.target.closest('nav#navigation a, header nav a, .header-nav a, .nav-menu a');
-        if (navLink && mobileMenuState.isOpen) {
-          closeMobileMenu();
-          return;
-        }
-
-        // 3. Tapping the hamburger button toggles menu
-        var menuBtn = e.target.closest('.menu, .mobile-nav-toggle, #menuToggle, #mobileNavToggle, [aria-controls="navigation"], .menu-toggle');
-        if (menuBtn) {
-          if (menuBtn.classList.contains('menu') && !menuBtn.classList.contains('mobile-nav-toggle')) {
-            e.preventDefault();
-            e.stopPropagation();
-            toggleMobileMenu();
-          } else {
-            setTimeout(syncMenuFromDOM, 10);
-          }
+    // Close on navigation link click
+    if (nav) {
+      nav.querySelectorAll('a').forEach(function (link) {
+        if (!link.dataset.kmNavBound) {
+          link.dataset.kmNavBound = 'true';
+          link.addEventListener('click', function () {
+            closeMobileMenu();
+          });
         }
       });
     }
@@ -532,8 +575,7 @@
       document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape' && mobileMenuState.isOpen) {
           closeMobileMenu();
-          var btn = document.querySelector('.menu, .mobile-nav-toggle, #menuToggle, #mobileNavToggle');
-          if (btn) btn.focus();
+          if (menuBtn) menuBtn.focus();
         }
       });
     }

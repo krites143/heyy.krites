@@ -460,7 +460,8 @@
                               "products/kotwari-spices-whole-red-chilli-showcase.jpeg",
                               "products/kotwari-spices-whole-red-chilli-canister.jpeg",
                               "products/kotwari-spices-whole-red-chilli-nutrition.jpeg",
-                              "products/kotwari-spices-whole-red-chilli-pouch.jpeg"
+                              "products/kotwari-spices-whole-red-chilli-pouch.jpeg",
+                              "products/kotwari-spices-himalayan-whole-red-chilli-500g-pouch.jpeg"
                           ],
         "badge":  "Dubai Golden Collection",
         "tags":  [
@@ -533,7 +534,8 @@
         "galleryImages":  [
                               "products/kotwari-spices-desi-garlic-showcase.jpeg",
                               "products/kotwari-spices-desi-garlic-pouch.jpeg",
-                              "products/kotwari-spices-desi-lahsun-jar.jpeg"
+                              "products/kotwari-spices-desi-lahsun-jar.jpeg",
+                              "products/kotwari-spices-himalayan-whole-garlic-500g-pouch.jpeg"
                           ],
         "badge":  "Dubai Golden Collection",
         "tags":  [
@@ -898,7 +900,8 @@
         "galleryImages":  [
                               "products/kotwari-pickles-red-chilli-achar-jar.jpeg",
                               "products/kotwari-pickles-red-chilli-achar-angle.jpeg",
-                              "products/kotwari-pickles-red-chilli-achar-display.jpeg"
+                              "products/kotwari-pickles-red-chilli-achar-display.jpeg",
+                              "products/kotwari-pickles-himalayan-red-chilli-achar-500g.jpeg"
                           ],
         "badge":  "Deshi Sudh Swad",
         "tags":  [
@@ -1134,6 +1137,186 @@
                       "Shelf Life":  "6 Months from Packaging",
                       "Storage":  "Keep in a cool dry place. Consume chilled. Shake well before drinking.",
                       "Certification":  "FSSAI Certified / Halal / Lab-Tested Purity"
+                  },
+        "halal":  true,
+        "status":  "New Launch"
+    },
+    {
+        "id":  "kotwari-aloo-bhujiya-namkeen",
+        "filename":  "product-kotwari-aloo-bhujiya-namkeen.html",
+        "name":  "Aloo Bhujiya Namkeen (Arabian Choice)",
+        "nameHi":  "आलू भुजिया नमकीन (अरेबियन चॉइस)",
+        "nameAr":  "آلو بهوجيا نامكين (الاختيار العربي)",
+        "brand":  "Kotwari",
+        "category":  "snacks",
+        "categoryLabel":  "Snacks \u0026 Namkeen",
+        "categoryLabelHi":  "स्नैक्स एवं नमकीन",
+        "subtitle":  "Crispy Golden Potato \u0026 Gram Flour Sev · 250g \u0026 500g Luxury Canister",
+        "desc":  "Prepared from farm-fresh potatoes and fine gram flour delicately spiced with traditional Indian seasonings. Packed in airtight 250g and 500g Arabian Choice canisters for enduring crispness and rich flavor.",
+        "primaryImage":  "products/kotwari-snacks-aloo-bhujiya-namkeen-canister.jpeg",
+        "galleryImages":  [
+                              "products/kotwari-snacks-aloo-bhujiya-namkeen-canister.jpeg"
+                          ],
+        "badge":  "Arabian Choice",
+        "tags":  [
+                     "Farm-Fresh Potatoes",
+                     "Crispy Sev",
+                     "Airtight Canister",
+                     "Kisan ki Pahli Pasand",
+                     "Halal Certified"
+                 ],
+        "packs":  "250g Canister · 500g Luxury Canister",
+        "specs":  {
+                      "Brand":  "Kotwari Snacks (A Global Indian Company)",
+                      "Origin":  "India",
+                      "Packaging":  "Airtight Gold Embossed Metal Canister",
+                      "Shelf Life":  "9 Months from Packaging",
+                      "Storage":  "Store in a cool, dry place away from direct sunlight",
+                      "Certification":  "FSSAI / Halal Certified / Export Grade"
+                  },
+        "halal":  true,
+        "status":  "New Launch"
+    },
+    {
+        "id":  "kotwari-navratan-namkeen",
+        "filename":  "product-kotwari-navratan-namkeen.html",
+        "name":  "Navratan Namkeen (Arabian Choice)",
+        "nameHi":  "नवरत्न नमकीन (अरेबियन चॉइस)",
+        "nameAr":  "ناوراتان نامكين (الاختيار العربي)",
+        "brand":  "Kotwari",
+        "category":  "snacks",
+        "categoryLabel":  "Snacks \u0026 Namkeen",
+        "categoryLabelHi":  "स्नैक्स एवं नमकीन",
+        "subtitle":  "Nine-Ingredient Royal Blend of Sev, Nuts, Lentils \u0026 Spices · 250g \u0026 500g",
+        "desc":  "A festive nine-jewel savory mix combining crisp chickpea sev, roasted peanuts, whole cashews, green peas, and aromatic spices. Sealed in 250g and 500g gold-rimmed Arabian Choice canisters.",
+        "primaryImage":  "products/kotwari-snacks-navratan-namkeen-canister.jpeg",
+        "galleryImages":  [
+                              "products/kotwari-snacks-navratan-namkeen-canister.jpeg"
+                          ],
+        "badge":  "Arabian Choice",
+        "tags":  [
+                     "9-Ingredient Blend",
+                     "Roasted Cashews \u0026 Peanuts",
+                     "Sweet \u0026 Tangy",
+                     "Luxury Canister",
+                     "Halal Certified"
+                 ],
+        "packs":  "250g Canister · 500g Luxury Canister",
+        "specs":  {
+                      "Brand":  "Kotwari Snacks (A Global Indian Company)",
+                      "Origin":  "India",
+                      "Packaging":  "Airtight Gold Embossed Metal Canister",
+                      "Shelf Life":  "9 Months from Packaging",
+                      "Storage":  "Store in a cool, dry place away from direct sunlight",
+                      "Certification":  "FSSAI / Halal Certified / Export Grade"
+                  },
+        "halal":  true,
+        "status":  "New Launch"
+    },
+    {
+        "id":  "kotwari-ratlami-sev-namkeen",
+        "filename":  "product-kotwari-ratlami-sev-namkeen.html",
+        "name":  "Ratlami Sev Namkeen (Arabian Choice)",
+        "nameHi":  "रतलामी सेव नमकीन (अरेबियन चॉइस)",
+        "nameAr":  "راتلامي سيف نامكين (الاختيار العربي)",
+        "brand":  "Kotwari",
+        "category":  "snacks",
+        "categoryLabel":  "Snacks \u0026 Namkeen",
+        "categoryLabelHi":  "स्नैक्स एवं नमकीन",
+        "subtitle":  "Authentic Clove \u0026 Black Pepper Spiced Besan Sev · 250g \u0026 500g Canister",
+        "desc":  "Classic Malwa-style thick gram flour sev infused with whole cloves, crushed black pepper, and carom seeds for a bold, warming crunch. Packed in airtight 250g and 500g Arabian Choice canisters.",
+        "primaryImage":  "products/kotwari-snacks-ratlami-sev-namkeen-canister.jpeg",
+        "galleryImages":  [
+                              "products/kotwari-snacks-ratlami-sev-namkeen-canister.jpeg"
+                          ],
+        "badge":  "Arabian Choice",
+        "tags":  [
+                     "Clove \u0026 Pepper Spice",
+                     "100% Gram Flour",
+                     "Bold Crunch",
+                     "Luxury Canister",
+                     "Halal Certified"
+                 ],
+        "packs":  "250g Canister · 500g Luxury Canister",
+        "specs":  {
+                      "Brand":  "Kotwari Snacks (A Global Indian Company)",
+                      "Origin":  "India",
+                      "Packaging":  "Airtight Gold Embossed Metal Canister",
+                      "Shelf Life":  "9 Months from Packaging",
+                      "Storage":  "Store in a cool, dry place away from direct sunlight",
+                      "Certification":  "FSSAI / Halal Certified / Export Grade"
+                  },
+        "halal":  true,
+        "status":  "New Launch"
+    },
+    {
+        "id":  "kotwari-punjabi-mix-namkeen",
+        "filename":  "product-kotwari-punjabi-mix-namkeen.html",
+        "name":  "Punjabi Mix Namkeen (Arabian Choice)",
+        "nameHi":  "पंजाबी मिक्स नमकीन (अरेबियन चॉइस)",
+        "nameAr":  "بنغابي ميكس نامكين (الاختيار العربي)",
+        "brand":  "Kotwari",
+        "category":  "snacks",
+        "categoryLabel":  "Snacks \u0026 Namkeen",
+        "categoryLabelHi":  "स्नैक्स एवं नमकीन",
+        "subtitle":  "Hearty Spiced Lentils, Cashews, Sev \u0026 Peanuts · 250g \u0026 500g Canister",
+        "desc":  "A rich North Indian savory medley of crisp moth beans, crunchy peanuts, whole cashews, and spiced gram flour noodles tossed in tangy Punjabi masala. Sealed in 250g and 500g Arabian Choice canisters.",
+        "primaryImage":  "products/kotwari-snacks-punjabi-mix-namkeen-canister.jpeg",
+        "galleryImages":  [
+                              "products/kotwari-snacks-punjabi-mix-namkeen-canister.jpeg"
+                          ],
+        "badge":  "Arabian Choice",
+        "tags":  [
+                     "Cashews \u0026 Lentils",
+                     "Tangy Masala",
+                     "Teatime Favorite",
+                     "Luxury Canister",
+                     "Halal Certified"
+                 ],
+        "packs":  "250g Canister · 500g Luxury Canister",
+        "specs":  {
+                      "Brand":  "Kotwari Snacks (A Global Indian Company)",
+                      "Origin":  "India",
+                      "Packaging":  "Airtight Gold Embossed Metal Canister",
+                      "Shelf Life":  "9 Months from Packaging",
+                      "Storage":  "Store in a cool, dry place away from direct sunlight",
+                      "Certification":  "FSSAI / Halal Certified / Export Grade"
+                  },
+        "halal":  true,
+        "status":  "New Launch"
+    },
+    {
+        "id":  "kotwari-aloo-finger-chips",
+        "filename":  "product-kotwari-aloo-finger-chips.html",
+        "name":  "Aloo Finger Chips (Arabian Choice)",
+        "nameHi":  "आलू फिंगर चिप्स (अरेबियन चॉइस)",
+        "nameAr":  "أصابع رقائق البطاطس (الاختيار العربي)",
+        "brand":  "Kotwari",
+        "category":  "snacks",
+        "categoryLabel":  "Snacks \u0026 Namkeen",
+        "categoryLabelHi":  "स्नैक्स एवं नमकीन",
+        "subtitle":  "Golden Crisp Herb-Seasoned Potato Finger Chips · 250g \u0026 500g Canister",
+        "desc":  "Crafted from selected farm potatoes cut into slender golden finger chips and lightly seasoned with garden herbs and spices. Packed in 250g and 500g airtight Arabian Choice canisters for lasting crunch.",
+        "primaryImage":  "products/kotwari-snacks-aloo-finger-chips-canister.jpeg",
+        "galleryImages":  [
+                              "products/kotwari-snacks-aloo-finger-chips-canister.jpeg"
+                          ],
+        "badge":  "Arabian Choice",
+        "tags":  [
+                     "Real Farm Potatoes",
+                     "Herb Seasoned",
+                     "Zero Trans-Fat",
+                     "Luxury Canister",
+                     "Halal Certified"
+                 ],
+        "packs":  "250g Canister · 500g Luxury Canister",
+        "specs":  {
+                      "Brand":  "Kotwari Snacks (A Global Indian Company)",
+                      "Origin":  "India",
+                      "Packaging":  "Airtight Gold Embossed Metal Canister",
+                      "Shelf Life":  "9 Months from Packaging",
+                      "Storage":  "Store in a cool, dry place away from direct sunlight",
+                      "Certification":  "FSSAI / Halal Certified / Export Grade"
                   },
         "halal":  true,
         "status":  "New Launch"

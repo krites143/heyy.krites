@@ -238,6 +238,41 @@
       desc: "Crispy salted potato sticks made from select starch-rich potatoes, seasoned with mild spices."
     },
     {
+      title: "Kotwari Aloo Bhujiya Namkeen (Arabian Choice)",
+      url: "product-kotwari-aloo-bhujiya-namkeen.html",
+      category: "Product",
+      keywords: ["aloo bhujiya", "bhujia", "namkeen", "snacks", "arabian choice", "sev"],
+      desc: "Crispy golden potato and gram flour sev seasoned with traditional Indian spices in 250g and 500g canisters."
+    },
+    {
+      title: "Kotwari Navratan Namkeen (Arabian Choice)",
+      url: "product-kotwari-navratan-namkeen.html",
+      category: "Product",
+      keywords: ["navratan", "namkeen", "mixture", "snacks", "cashews", "arabian choice"],
+      desc: "Nine-ingredient royal blend of crispy sev, roasted peanuts, whole cashews, and savory spices."
+    },
+    {
+      title: "Kotwari Ratlami Sev Namkeen (Arabian Choice)",
+      url: "product-kotwari-ratlami-sev-namkeen.html",
+      category: "Product",
+      keywords: ["ratlami sev", "sev", "namkeen", "clove", "snacks", "arabian choice"],
+      desc: "Authentic clove and black pepper spiced gram flour sev with bold Malwa crunch."
+    },
+    {
+      title: "Kotwari Punjabi Mix Namkeen (Arabian Choice)",
+      url: "product-kotwari-punjabi-mix-namkeen.html",
+      category: "Product",
+      keywords: ["punjabi mix", "namkeen", "lentils", "cashews", "snacks", "arabian choice"],
+      desc: "Hearty North Indian medley of spiced lentils, whole cashews, peanuts, and crispy sev."
+    },
+    {
+      title: "Kotwari Aloo Finger Chips (Arabian Choice)",
+      url: "product-kotwari-aloo-finger-chips.html",
+      category: "Product",
+      keywords: ["aloo finger chips", "potato chips", "finger chips", "snacks", "arabian choice"],
+      desc: "Golden crisp herb-seasoned potato finger chips packed in airtight 250g and 500g canisters."
+    },
+    {
       title: "Kotwari Cold-Pressed Yellow Mustard Oil (Mild Aroma)",
       url: "product-kotwari-yellow-mustard-oil.html",
       category: "Product",
