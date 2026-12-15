@@ -395,7 +395,7 @@
     };
 
     if (isNew) {
-      state.products.push(productObj);
+      state.products.unshift(productObj);
       state.pendingFiles[filename] = {
         content: buildProductPageHtml(productObj),
         encoding: 'utf-8',

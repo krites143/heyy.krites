@@ -5391,7 +5391,7 @@ ${sectionTitle(t('Frequently Asked Questions', 'अक्सर पूछे ज
           <div class="product-expand-bar">
             <button type="button" class="btn-expand-products" id="btn-toggle-products" aria-expanded="false">
               <span class="expand-icon" aria-hidden="true">↓</span>
-              <span><strong>${t('View All 33 Products', 'सभी 33 उत्पाद देखें', 'عرض جميع المنتجات (33)')}</strong> <span class="expand-sub">(${t('Show 27 more products ↓', '27 और उत्पाद देखें ↓', 'عرض 27 منتجاً إضافياً ↓')})</span></span>
+              <span><strong>${t('View All ' + allProds.length + ' Products', 'सभी ' + allProds.length + ' उत्पाद देखें', 'عرض جميع المنتجات (' + allProds.length + ')')}</strong> <span class="expand-sub">(${t('Show ' + Math.max(0, allProds.length - 6) + ' more products ↓', Math.max(0, allProds.length - 6) + ' और उत्पाद देखें ↓', 'عرض ' + Math.max(0, allProds.length - 6) + ' منتجاً إضافياً ↓')})</span></span>
             </button>
           </div>`;
           } else {
@@ -5449,7 +5449,11 @@ ${sectionTitle(t('Frequently Asked Questions', 'अक्सर पूछे ज
         return;
       }
 
-      const displayRows = (!isFiltered && !productsExpanded) ? rows.slice(0, 6) : rows;
+      const originalIds = new Set(originalProductData().map(x => x.id));
+      const newAdded = rows.filter(p => !originalIds.has(p.id));
+      const existingRows = rows.filter(p => originalIds.has(p.id));
+      const orderedRows = [...newAdded, ...existingRows];
+      const displayRows = (!isFiltered && !productsExpanded) ? orderedRows.slice(0, Math.max(6, 6 + newAdded.length)) : orderedRows;
 
       $('#product-grid').innerHTML = displayRows.map(p => {
         const origIdx = allProds.indexOf(p);

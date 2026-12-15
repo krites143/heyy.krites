@@ -16,15 +16,18 @@
       primaryImage: previewImgs[p.primaryImage] || p.primaryImage,
       galleryImages: (p.galleryImages||[]).map(g => previewImgs[g] || g)
     }));
+
     const map = new Map(rows.map(p=>[p.filename,p]));
-    const page = location.pathname.split('/').pop();
+    const page = location.pathname.split('/').pop() || 'index.html';
     const categories = { 'fmcg.html':['spices','staples','snacks','pickles','oils','beverages'], 'dairy.html':['dairy'], 'eggs.html':['eggs'], 'water.html':['water'] };
     const el = (tag,text)=>{const n=document.createElement(tag);if(text)n.textContent=text;return n};
+
     if(page.startsWith('product-') && !map.has(page)){
       const mainEl = document.querySelector('main');
       if(mainEl) mainEl.replaceChildren(el('h1','This product is no longer available.'));
       return;
     }
+
     if(page.startsWith('product-') && map.get(page)?.modified){
       const p = map.get(page);
       const set = (q,v)=>{const n=document.querySelector(q);if(n)n.textContent=v||''};
@@ -54,16 +57,9 @@
         tags.replaceChildren();
         for(const t of p.tags||[]){ const n=el('span',t); n.className='spec-pill'; tags.append(n); }
       }
-      if(String(p.id).startsWith('custom-')){
-        document.querySelector('.specs-table')?.remove();
-        document.querySelectorAll('.related-card').forEach(n=>n.remove());
-        document.querySelectorAll('.cta-group a').forEach(a=>{
-          if(a.href.includes('wa.me')) a.href='https://wa.me/919978648583?text='+encodeURIComponent('Enquiry: '+p.name);
-          else if(a.href.startsWith('mailto:')) a.href='mailto:kotwarigroup18@gmail.com?subject='+encodeURIComponent('Enquiry: '+p.name);
-        });
-      }
       document.title = p.name + ' | Kotwari';
     }
+
     if(categories[page]){
       for(const a of document.querySelectorAll('a[href^="product-"]')){
         const p = map.get(a.getAttribute('href'));
@@ -72,15 +68,55 @@
           if(card) card.hidden = true; else a.hidden = true;
         }
       }
+
       const customOrModified = rows.filter(p => categories[page].includes(p.category) && (p.modified || !document.querySelector('a[href="'+p.filename+'"]')));
-      if(customOrModified.length > 0){
+      const fallbackList = [];
+
+      const buildCard = (p) => {
+        const card = el('div');
+        card.className = 'product-box';
+        const img = el('img');
+        img.className = 'product-box-img';
+        img.src = p.primaryImage;
+        img.alt = p.name;
+        img.loading = 'lazy';
+        const body = el('div');
+        body.className = 'product-box-body';
+        const cat = el('span', (p.badge || p.categoryLabel || p.category) + ' • ' + (p.brand || 'Kotwari'));
+        cat.className = 'product-box-cat';
+        const title = el('h4', p.name);
+        const sub = el('p', p.subtitle || p.desc || '');
+        const link = el('a', 'Specs →');
+        link.className = 'btn btn-outline';
+        link.href = p.filename;
+        body.append(cat, title, sub, link);
+        card.append(img, body);
+        return card;
+      };
+
+      for(const p of customOrModified){
+        let targetGrid = null;
+        if(page === 'fmcg.html'){
+          const sec = document.getElementById(p.category);
+          targetGrid = sec ? (sec.querySelector('.grid') || sec.querySelector('.wrap')) : null;
+        } else {
+          targetGrid = document.querySelector('main .grid');
+        }
+        if(targetGrid){
+          targetGrid.prepend(buildCard(p));
+        } else {
+          fallbackList.push(p);
+        }
+      }
+
+      if(fallbackList.length > 0){
         const section = el('section');
         section.className = 'live-catalog wrap';
         section.style.padding = '48px 0';
         section.append(el('h2','Updated Product Catalogue'));
         const grid = el('div');
         grid.className = 'live-catalog-grid';
-        for(const p of customOrModified){
+        for(const p of fallbackList){
           const a = el('a'); a.className='live-catalog-card'; a.href=p.filename;
           const i = el('img'); i.src=p.primaryImage; i.alt=p.name; i.loading='lazy';
           a.append(i, el('h3',p.name), el('p',p.subtitle), el('span','View product →'));
