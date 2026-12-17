@@ -78,6 +78,7 @@
 
       <div class="adm-tabs" role="tablist" aria-label="Admin Sections">
         <button type="button" class="adm-tab" role="tab" data-tab="products" aria-selected="true">Products Catalog</button>
+        <button type="button" class="adm-tab" role="tab" data-tab="orders" aria-selected="false">Orders <span class="adm-badge" id="orders-badge">0</span></button>
         <button type="button" class="adm-tab" role="tab" data-tab="pages" aria-selected="false">Page Manager</button>
         <button type="button" class="adm-tab" role="tab" data-tab="publish" aria-selected="false">Publish &amp; Settings <span class="adm-badge" id="pending-badge">0</span></button>
       </div>
@@ -104,6 +105,29 @@
         </div>
 
         <div id="adm-product-grid" class="adm-product-grid"></div>
+      </div>
+
+      <!-- TAB 1B: ORDERS (B2C & B2B) -->
+      <div id="tab-orders" class="adm-tabpanel" hidden>
+        <div class="adm-toolbar">
+          <div class="adm-filters">
+            <select id="adm-order-type-filter" class="adm-select" style="max-width:200px" aria-label="Filter by buyer type">
+              <option value="all">All Orders (B2C &amp; B2B)</option>
+              <option value="B2C">Retail (B2C)</option>
+              <option value="B2B">Wholesale (B2B)</option>
+            </select>
+            <select id="adm-order-status-filter" class="adm-select" style="max-width:200px" aria-label="Filter by order status">
+              <option value="all">All Statuses</option>
+              <option value="Pending">Pending</option>
+              <option value="Confirmed">Confirmed</option>
+              <option value="Dispatched">Dispatched</option>
+              <option value="Delivered">Delivered</option>
+              <option value="Cancelled">Cancelled</option>
+            </select>
+          </div>
+          <button type="button" id="adm-export-orders-btn" class="adm-btn adm-btn-outline">Export Orders JSON</button>
+        </div>
+        <div id="adm-orders-list" class="adm-panel"></div>
       </div>
 
       <!-- TAB 2: PAGE MANAGER -->
@@ -300,6 +324,17 @@
           <div class="adm-field">
             <label for="p-tags">Tags (comma-separated)</label>
             <input id="p-tags" class="adm-input" type="text">
+          </div>
+        </div>
+
+        <div class="adm-grid-2">
+          <div class="adm-field">
+            <label for="p-retail-price">Retail Price ₹ (B2C, 0 = Quote)</label>
+            <input id="p-retail-price" class="adm-input" type="number" min="0" step="1" value="0">
+          </div>
+          <div class="adm-field">
+            <label for="p-b2b-price">Wholesale Price ₹ (B2B, 0 = Quote)</label>
+            <input id="p-b2b-price" class="adm-input" type="number" min="0" step="1" value="0">
           </div>
         </div>
 

@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#092840">
+  <title>Kotwari Shop — B2C Retail &amp; B2B Wholesale Orders | Kotwari International</title>
+  <meta name="description" content="Order Kotwari International products online for B2C retail customers and B2B wholesale distributors, retailers, and institutional buyers.">
+  <link rel="canonical" href="https://www.kotwari.com/shop.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Kotwari Shop — B2C &amp; B2B Ordering">
+  <meta property="og:description" content="Direct B2C retail and B2B wholesale ordering across Kotwari spices, namkeen, pickles, dairy, and mineral water.">
+  <meta property="og:url" content="https://www.kotwari.com/shop.html">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="kotwari-design-system.css">
+  <link rel="stylesheet" href="kotwari-search.css">
+  <link rel="stylesheet" href="kotwari-consent.css">
+  <link rel="stylesheet" href="kotwari-motion.css">
+  <link rel="stylesheet" href="kotwari-shop.css">
+</head>
+<body>
+  <a href="#main" class="skip-to-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a class="brand" href="index.html">
+        <img src="kotwari_emblem_new.png" alt="Kotwari Emblem" width="44" height="44">
+        <span class="brand-name">Kotwari<sup>&trade;</sup></span>
+      </a>
+      <nav class="header-nav" aria-label="Main Navigation">
+        <a href="index.html">Home</a>
+        <a href="fmcg.html">Products</a>
+        <a href="shop.html" class="active">Shop</a>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="shop-hero">
+      <div class="wrap">
+        <p style="color:#e6c989;font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:.82rem;margin:0">Kotwari Direct Commerce</p>
+        <h1>Shop Kotwari — B2C &amp; B2B Orders</h1>
+        <p>Order directly for your home (B2C Retail) or place bulk trade orders for your store, distributorship, or institution (B2B Wholesale).</p>
+        <div class="shop-mode-bar" role="group" aria-label="Buyer Mode">
+          <button type="button" class="shop-mode-btn is-active" data-mode="B2C">Retail Customer (B2C)</button>
+          <button type="button" class="shop-mode-btn" data-mode="B2B">Wholesale / Distributor (B2B)</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap">
+      <div class="shop-toolbar">
+        <div class="shop-filters">
+          <button type="button" class="shop-cat-btn is-active" data-cat="all">All</button>
+          <button type="button" class="shop-cat-btn" data-cat="snacks">Snacks</button>
+          <button type="button" class="shop-cat-btn" data-cat="spices">Spices</button>
+          <button type="button" class="shop-cat-btn" data-cat="pickles">Pickles</button>
+          <button type="button" class="shop-cat-btn" data-cat="dairy">Dairy &amp; Ghee</button>
+          <button type="button" class="shop-cat-btn" data-cat="water">Water &amp; Juices</button>
+          <button type="button" class="shop-cat-btn" data-cat="staples">Staples</button>
+          <button type="button" class="shop-cat-btn" data-cat="oils">Oils</button>
+          <button type="button" class="shop-cat-btn" data-cat="eggs">Eggs</button>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+          <input id="shop-search" class="shop-input" type="search" placeholder="Search products..." style="width:220px" aria-label="Search shop products">
+          <button type="button" id="shop-open-cart" class="shop-cart-trigger">
+            <span>Order Bag</span>
+            <span id="shop-cart-count" class="shop-cart-count">0</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="shop-grid" class="shop-grid"></div>
+    </section>
+  </main>
+
+  <!-- Order Cart & Checkout Drawer -->
+  <div id="shop-drawer-backdrop" class="shop-drawer-backdrop" hidden role="dialog" aria-modal="true" aria-label="Order Checkout">
+    <div class="shop-drawer">
+      <div class="shop-drawer-head">
+        <h2>Your Order</h2>
+        <button type="button" id="shop-close-cart" style="border:1px solid #e2dfd3;background:#fff;border-radius:8px;padding:6px 12px;cursor:pointer;font-weight:700">Close ✕</button>
+      </div>
+
+      <div id="shop-cart-items"></div>
+      <div style="display:flex;justify-content:space-between;font-weight:800;color:var(--shop-navy);padding:8px 0;border-bottom:1px solid var(--shop-line)">
+        <span>Estimated Total</span>
+        <span id="shop-cart-total">₹0</span>
+      </div>
+
+      <form id="shop-order-form">
+        <div style="display:none !important" aria-hidden="true"><input id="order-hp" type="text" tabindex="-1" autocomplete="off"></div>
+        <div class="shop-field">
+          <label for="order-buyer-type">Order Type</label>
+          <select id="order-buyer-type" class="shop-select">
+            <option value="B2C">Retail Customer (B2C)</option>
+            <option value="B2B">Wholesale / Business (B2B)</option>
+          </select>
+        </div>
+        <div class="shop-field">
+          <label for="order-name">Full Name *</label>
+          <input id="order-name" class="shop-input" type="text" required>
+        </div>
+        <div class="shop-field">
+          <label for="order-phone">Mobile / WhatsApp Number *</label>
+          <input id="order-phone" class="shop-input" type="tel" required>
+        </div>
+        <div class="shop-field">
+          <label for="order-email">Email</label>
+          <input id="order-email" class="shop-input" type="email">
+        </div>
+        <div id="shop-b2b-fields" hidden>
+          <div class="shop-field">
+            <label for="order-company">Company / Store / Distributor Name</label>
+            <input id="order-company" class="shop-input" type="text">
+          </div>
+          <div class="shop-field">
+            <label for="order-gst">GST / Trade License (Optional)</label>
+            <input id="order-gst" class="shop-input" type="text">
+          </div>
+        </div>
+        <div class="shop-field">
+          <label for="order-address">Delivery Address *</label>
+          <input id="order-address" class="shop-input" type="text" required>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <div class="shop-field">
+            <label for="order-city">City *</label>
+            <input id="order-city" class="shop-input" type="text" required>
+          </div>
+          <div class="shop-field">
+            <label for="order-state">State *</label>
+            <input id="order-state" class="shop-input" type="text" required>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <div class="shop-field">
+            <label for="order-pincode">PIN / Postal Code *</label>
+            <input id="order-pincode" class="shop-input" type="text" required>
+          </div>
+          <div class="shop-field">
+            <label for="order-payment">Payment Preference</label>
+            <select id="order-payment" class="shop-select">
+              <option value="COD / UPI on Delivery">COD / UPI on Delivery</option>
+              <option value="Bank Transfer (NEFT/RTGS)">Bank Transfer (NEFT/RTGS)</option>
+              <option value="B2B Trade Quote">B2B Trade Quote</option>
+            </select>
+          </div>
+        </div>
+        <div class="shop-field">
+          <label for="order-notes">Order Notes</label>
+          <textarea id="order-notes" class="shop-textarea" rows="2"></textarea>
+        </div>
+        <button type="submit" class="shop-add-btn" style="width:100%;padding:12px">Place Order</button>
+      </form>
+
+      <div id="shop-order-status" hidden></div>
+    </div>
+  </div>
+
+  <script src="kotwari-search.js"></script>
+  <script src="kotwari-consent.js"></script>
+  <script src="kotwari-analytics.js"></script>
+  <script src="kotwari-motion.js"></script>
+  <script src="kotwari-shop.js"></script>
+</body>
+</html>

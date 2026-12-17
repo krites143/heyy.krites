@@ -6,6 +6,7 @@
   const STORAGE_LOCK_KEY = 'kotwari_admin_lockout';
   const STORAGE_PREVIEW_KEY = 'kotwari_admin_preview_catalog';
   const STORAGE_PREVIEW_IMGS_KEY = 'kotwari_admin_preview_images';
+  const STORAGE_ORDERS_KEY = 'kotwari_orders';
   const STORAGE_GH_KEY = 'kotwari_admin_gh_config';
   const MAX_ATTEMPTS = 5;
   const LOCKOUT_MS = 60000;
@@ -47,6 +48,7 @@
 
   const state = {
     products: [],
+    orders: [],
     pendingFiles: {},   // path -> { content: string, encoding: 'utf-8'|'base64', summary: string }
     previewImages: {},  // path -> dataURL for local UI rendering
     activeTab: 'products',
@@ -168,8 +170,10 @@
     $('#adm-app').hidden = false;
     loadGhConfig();
     await loadCatalog();
+    loadOrders();
     renderStats();
     renderProducts();
+    renderOrders();
     renderPageList();
     renderPendingQueue();
     await selectPage('index.html');
@@ -225,6 +229,56 @@
     $('#stat-hidden').textContent = hidden;
     $('#stat-pending').textContent = pending;
     $('#pending-badge').textContent = pending;
+    if ($('#orders-badge')) $('#orders-badge').textContent = state.orders.length;
+  }
+
+  function loadOrders() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_ORDERS_KEY) || '[]');
+      state.orders = Array.isArray(saved) ? saved : [];
+    } catch (e) {
+      state.orders = [];
+    }
+  }
+
+  function renderOrders() {
+    const box = $('#adm-orders-list');
+    if (!box) return;
+    const typeF = $('#adm-order-type-filter')?.value || 'all';
+    const statusF = $('#adm-order-status-filter')?.value || 'all';
+    const list = state.orders.filter((o) => {
+      if (typeF !== 'all' && o.buyerType !== typeF) return false;
+      if (statusF !== 'all' && o.status !== statusF) return false;
+      return true;
+    });
+    if (!list.length) {
+      box.innerHTML = '<p style="color:var(--adm-muted);margin:0">No orders recorded yet. Orders placed from <strong>shop.html</strong> appear here.</p>';
+      return;
+    }
+    box.innerHTML = list.map((o) => {
+      const itemsHtml = (o.items || []).map((i) => `<li>${esc(i.name)} × <strong>${i.qty}</strong>${i.unitPrice > 0 ? ` (₹${i.unitPrice * i.qty})` : ''}</li>`).join('');
+      return `
+        <div style="border-bottom:1px solid #ece8dc;padding:16px 0">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+            <div>
+              <strong style="color:var(--adm-navy);font-size:1.02rem">${esc(o.orderCode)}</strong>
+              <span class="adm-badge" style="margin-left:8px">${esc(o.buyerType)}</span>
+              ${o.companyName ? `<span class="adm-badge adm-badge-ok" style="margin-left:6px">${esc(o.companyName)}</span>` : ''}
+            </div>
+            <div style="display:flex;gap:8px;align-items:center">
+              <select class="adm-select" style="width:auto;padding:6px 10px" data-order-status="${esc(o.orderCode)}">
+                ${['Pending', 'Confirmed', 'Dispatched', 'Delivered', 'Cancelled'].map((s) => `<option value="${s}" ${o.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+          <p style="margin:8px 0 6px;font-size:.88rem;color:var(--adm-ink)">
+            <strong>${esc(o.customerName)}</strong> · <a href="tel:${esc(o.phone)}">${esc(o.phone)}</a> ${o.email ? `· ${esc(o.email)}` : ''}<br>
+            <span style="color:var(--adm-muted)">${esc(o.address)}, ${esc(o.city)}, ${esc(o.state)} - ${esc(o.pincode)} · Payment: ${esc(o.paymentMethod)}</span>
+          </p>
+          <ul style="margin:6px 0 8px 18px;font-size:.86rem;color:var(--adm-navy)">${itemsHtml}</ul>
+          <div style="font-size:.84rem;color:var(--adm-muted)">Total: <strong>${o.totalAmount > 0 ? '₹' + o.totalAmount : 'Quote'}</strong> · ${esc((o.createdAt || '').slice(0, 19).replace('T', ' '))}</div>
+        </div>`;
+    }).join('');
   }
 
   function resolveImgSrc(path) {
@@ -295,6 +349,8 @@
     $('#p-halal').checked = product ? !!product.halal : true;
     $('#p-published').checked = product ? product.published !== false : true;
     $('#p-restocked').checked = product ? !!product.restocked : false;
+    if ($('#p-retail-price')) $('#p-retail-price').value = product?.retailPrice || 0;
+    if ($('#p-b2b-price')) $('#p-b2b-price').value = product?.b2bPrice || 0;
     $('#p-origin').value = product?.specs?.Origin || 'India';
     $('#p-shelf').value = product?.specs?.['Shelf Life'] || '12 Months from Packaging';
     $('#p-img-preview').src = resolveImgSrc(product?.primaryImage || 'kotwari_emblem_new.png');
@@ -400,6 +456,8 @@
       halal: $('#p-halal').checked,
       published: $('#p-published').checked,
       restocked: $('#p-restocked').checked,
+      retailPrice: Number($('#p-retail-price')?.value || 0),
+      b2bPrice: Number($('#p-b2b-price')?.value || 0),
       addedAt: isNew ? new Date().toISOString() : (existing?.addedAt || ''),
       modified: true
     };
@@ -830,6 +888,26 @@
       localStorage.setItem(STORAGE_PASS_KEY, await sha256(np));
       $('#adm-new-pass').value = '';
       showToast('Admin passcode updated on this browser.');
+    });
+
+    $('#adm-order-type-filter')?.addEventListener('change', renderOrders);
+    $('#adm-order-status-filter')?.addEventListener('change', renderOrders);
+    $('#adm-orders-list')?.addEventListener('change', (e) => {
+      const sel = e.target.closest('select[data-order-status]');
+      if (!sel) return;
+      const ord = state.orders.find((o) => o.orderCode === sel.dataset.orderStatus);
+      if (ord) {
+        ord.status = sel.value;
+        localStorage.setItem(STORAGE_ORDERS_KEY, JSON.stringify(state.orders));
+        showToast(`Order ${ord.orderCode} updated to ${ord.status}`);
+      }
+    });
+    $('#adm-export-orders-btn')?.addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state.orders, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `kotwari-orders-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
     });
 
     $('#adm-logout-btn').addEventListener('click', () => {

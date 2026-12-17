@@ -17,6 +17,13 @@
       desc: "Flagship portal of Kotwari International Ltd. Building India's farmer-to-market-to-global value chain."
     },
     {
+      title: "Kotwari Shop — B2C Retail & B2B Wholesale Orders",
+      url: "shop.html",
+      category: "Commerce",
+      keywords: ["shop", "buy", "order", "b2c", "b2b", "wholesale", "retail", "cart", "checkout"],
+      desc: "Order Kotwari products online for B2C retail customers and B2B wholesale distributors."
+    },
+    {
       title: "About Kotwari — Mission, Leadership & Philosophy",
       url: "about.html",
       category: "Corporate",
