@@ -67,7 +67,8 @@
           <button type="button" class="shop-cat-btn" data-cat="eggs">Eggs</button>
         </div>
         <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-          <input id="shop-search" class="shop-input" type="search" placeholder="Search products..." style="width:220px" aria-label="Search shop products">
+          <input id="shop-search" class="shop-input" type="search" placeholder="Search products..." style="width:210px" aria-label="Search shop products">
+          <button type="button" id="shop-open-track" class="shop-cat-btn" style="border-color:var(--shop-gold);font-weight:700">Track Order</button>
           <button type="button" id="shop-open-cart" class="shop-cart-trigger">
             <span>Order Bag</span>
             <span id="shop-cart-count" class="shop-cart-count">0</span>
@@ -87,80 +88,103 @@
         <button type="button" id="shop-close-cart" style="border:1px solid #e2dfd3;background:#fff;border-radius:8px;padding:6px 12px;cursor:pointer;font-weight:700">Close ✕</button>
       </div>
 
-      <div id="shop-cart-items"></div>
-      <div style="display:flex;justify-content:space-between;font-weight:800;color:var(--shop-navy);padding:8px 0;border-bottom:1px solid var(--shop-line)">
-        <span>Estimated Total</span>
-        <span id="shop-cart-total">₹0</span>
-      </div>
+      <div id="shop-checkout-view">
+        <div id="shop-cart-items"></div>
+        <div style="display:flex;justify-content:space-between;font-weight:800;color:var(--shop-navy);padding:8px 0;border-bottom:1px solid var(--shop-line)">
+          <span>Estimated Total</span>
+          <span id="shop-cart-total">₹0</span>
+        </div>
 
-      <form id="shop-order-form">
-        <div style="display:none !important" aria-hidden="true"><input id="order-hp" type="text" tabindex="-1" autocomplete="off"></div>
-        <div class="shop-field">
-          <label for="order-buyer-type">Order Type</label>
-          <select id="order-buyer-type" class="shop-select">
-            <option value="B2C">Retail Customer (B2C)</option>
-            <option value="B2B">Wholesale / Business (B2B)</option>
-          </select>
-        </div>
-        <div class="shop-field">
-          <label for="order-name">Full Name *</label>
-          <input id="order-name" class="shop-input" type="text" required>
-        </div>
-        <div class="shop-field">
-          <label for="order-phone">Mobile / WhatsApp Number *</label>
-          <input id="order-phone" class="shop-input" type="tel" required>
-        </div>
-        <div class="shop-field">
-          <label for="order-email">Email</label>
-          <input id="order-email" class="shop-input" type="email">
-        </div>
-        <div id="shop-b2b-fields" hidden>
+        <form id="shop-order-form">
+          <div style="display:none !important" aria-hidden="true"><input id="order-hp" type="text" tabindex="-1" autocomplete="off"></div>
           <div class="shop-field">
-            <label for="order-company">Company / Store / Distributor Name</label>
-            <input id="order-company" class="shop-input" type="text">
-          </div>
-          <div class="shop-field">
-            <label for="order-gst">GST / Trade License (Optional)</label>
-            <input id="order-gst" class="shop-input" type="text">
-          </div>
-        </div>
-        <div class="shop-field">
-          <label for="order-address">Delivery Address *</label>
-          <input id="order-address" class="shop-input" type="text" required>
-        </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-          <div class="shop-field">
-            <label for="order-city">City *</label>
-            <input id="order-city" class="shop-input" type="text" required>
-          </div>
-          <div class="shop-field">
-            <label for="order-state">State *</label>
-            <input id="order-state" class="shop-input" type="text" required>
-          </div>
-        </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-          <div class="shop-field">
-            <label for="order-pincode">PIN / Postal Code *</label>
-            <input id="order-pincode" class="shop-input" type="text" required>
-          </div>
-          <div class="shop-field">
-            <label for="order-payment">Payment Preference</label>
-            <select id="order-payment" class="shop-select">
-              <option value="COD / UPI on Delivery">COD / UPI on Delivery</option>
-              <option value="Bank Transfer (NEFT/RTGS)">Bank Transfer (NEFT/RTGS)</option>
-              <option value="B2B Trade Quote">B2B Trade Quote</option>
+            <label for="order-buyer-type">Order Type</label>
+            <select id="order-buyer-type" class="shop-select">
+              <option value="B2C">Retail Customer (B2C)</option>
+              <option value="B2B">Wholesale / Business (B2B)</option>
             </select>
           </div>
-        </div>
-        <div class="shop-field">
-          <label for="order-notes">Order Notes</label>
-          <textarea id="order-notes" class="shop-textarea" rows="2"></textarea>
-        </div>
-        <button type="submit" class="shop-add-btn" style="width:100%;padding:12px">Place Order</button>
-      </form>
+          <div class="shop-field">
+            <label for="order-name">Full Name *</label>
+            <input id="order-name" class="shop-input" type="text" required>
+          </div>
+          <div class="shop-field">
+            <label for="order-phone">Mobile / WhatsApp Number *</label>
+            <input id="order-phone" class="shop-input" type="tel" required>
+          </div>
+          <div class="shop-field">
+            <label for="order-email">Email</label>
+            <input id="order-email" class="shop-input" type="email">
+          </div>
+          <div id="shop-b2b-fields" hidden>
+            <div class="shop-field">
+              <label for="order-company">Company / Store / Distributor Name</label>
+              <input id="order-company" class="shop-input" type="text">
+            </div>
+            <div class="shop-field">
+              <label for="order-gst">GST / Trade License (Optional)</label>
+              <input id="order-gst" class="shop-input" type="text">
+            </div>
+          </div>
+          <div class="shop-field">
+            <label for="order-address">Delivery Address *</label>
+            <input id="order-address" class="shop-input" type="text" required>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <div class="shop-field">
+              <label for="order-city">City *</label>
+              <input id="order-city" class="shop-input" type="text" required>
+            </div>
+            <div class="shop-field">
+              <label for="order-state">State *</label>
+              <input id="order-state" class="shop-input" type="text" required>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <div class="shop-field">
+              <label for="order-pincode">PIN / Postal Code *</label>
+              <input id="order-pincode" class="shop-input" type="text" required>
+            </div>
+            <div class="shop-field">
+              <label for="order-payment">Payment Preference</label>
+              <select id="order-payment" class="shop-select">
+                <option value="COD / UPI on Delivery">COD / UPI on Delivery</option>
+                <option value="Bank Transfer (NEFT/RTGS)">Bank Transfer (NEFT/RTGS)</option>
+                <option value="B2B Trade Quote">B2B Trade Quote</option>
+              </select>
+            </div>
+          </div>
+          <div class="shop-field">
+            <label for="order-notes">Order Notes</label>
+            <textarea id="order-notes" class="shop-textarea" rows="2"></textarea>
+          </div>
+          <button type="submit" class="shop-add-btn" style="width:100%;padding:12px">Place Order</button>
+        </form>
+      </div>
 
       <div id="shop-order-status" hidden></div>
     </div>
+  </div>
+
+  <!-- Track Order Modal -->
+  <div id="shop-track-backdrop" class="shop-drawer-backdrop" hidden role="dialog" aria-modal="true" aria-label="Track Your Order" style="justify-content:center;align-items:center;padding:20px">
+    <div style="background:#fff;border-radius:14px;width:min(520px,100%);padding:24px;box-shadow:0 24px 60px rgba(0,0,0,.35)">
+      <div class="shop-drawer-head" style="margin-bottom:14px">
+        <h2>Track Your Order</h2>
+        <button type="button" id="shop-close-track" style="border:1px solid #e2dfd3;background:#fff;border-radius:8px;padding:6px 12px;cursor:pointer;font-weight:700">Close ✕</button>
+      </div>
+      <form id="shop-track-form" style="display:flex;gap:8px;margin-bottom:16px">
+        <input id="shop-track-input" class="shop-input" type="text" placeholder="Enter Order ID (e.g. KTW-20261218-1234)" required>
+        <button type="submit" class="shop-add-btn" style="flex:0 0 auto;padding:10px 18px">Track</button>
+      </form>
+      <div id="shop-track-result"></div>
+    </div>
+  </div>
+
+  <!-- Non-intrusive Add-to-Bag Toast -->
+  <div id="shop-toast" class="shop-toast" hidden role="status">
+    <span id="shop-toast-msg">Added to Order Bag</span>
+    <button type="button" id="shop-toast-view">View Bag</button>
   </div>
 
   <script src="kotwari-search.js"></script>

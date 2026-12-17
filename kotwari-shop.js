@@ -249,18 +249,131 @@
     );
 
     const statusBox = $('#shop-order-status');
+    const checkoutView = $('#shop-checkout-view');
+    if (checkoutView) checkoutView.hidden = true;
     statusBox.hidden = false;
+
+    const itemRows = orderPayload.items.map((i) => `
+      <li style="display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid #ece8dc">
+        <span>${esc(i.name)} × <strong>${i.qty}</strong></span>
+        <span>${i.unitPrice > 0 ? '₹' + (i.unitPrice * i.qty).toLocaleString('en-IN') : 'Quote'}</span>
+      </li>`).join('');
+
     statusBox.innerHTML = `
-      <div class="shop-order-success">
-        <strong>Order Placed: ${esc(orderPayload.orderCode)}</strong>
-        <p style="margin:6px 0 10px;font-size:.86rem">${savedInDb ? 'Saved to Kotwari Order Database. Our team will confirm shortly.' : 'Recorded in your browser & ready to confirm with our dispatch desk via WhatsApp.'}</p>
-        <a class="shop-add-btn" style="display:inline-block;text-decoration:none;text-align:center" href="https://wa.me/919978648583?text=${waMsg}" target="_blank" rel="noopener noreferrer">Send Order on WhatsApp ↗</a>
+      <div class="shop-confirm-card">
+        <div style="display:flex;align-items:center;gap:10px;color:#145232">
+          <span style="font-size:1.5rem">✓</span>
+          <div>
+            <h3 style="margin:0;font-family:'Playfair Display',serif;color:#092840">Order Confirmed!</h3>
+            <small style="color:#5b6b79">${savedInDb ? 'Saved to Kotwari Order Database' : 'Recorded & ready for dispatch'}</small>
+          </div>
+        </div>
+        <div class="shop-order-id-box">
+          <div>
+            <small style="display:block;color:#5b6b79;font-size:.75rem">YOUR ORDER NUMBER</small>
+            <strong id="confirmed-order-code" style="font-size:1.05rem;color:#092840">${esc(orderPayload.orderCode)}</strong>
+          </div>
+          <button type="button" id="btn-copy-order-id" class="shop-cat-btn" style="padding:6px 12px">Copy ID</button>
+        </div>
+        <div style="font-size:.85rem;color:#0f2233;line-height:1.55;margin-bottom:10px">
+          <strong>${esc(orderPayload.customerName)}</strong> (${esc(orderPayload.buyerType)}) · ${esc(orderPayload.phone)}<br>
+          ${orderPayload.companyName ? `Company: <strong>${esc(orderPayload.companyName)}</strong><br>` : ''}
+          Deliver to: ${esc(orderPayload.address)}, ${esc(orderPayload.city)}, ${esc(orderPayload.state)} - ${esc(orderPayload.pincode)}<br>
+          Payment: <strong>${esc(orderPayload.paymentMethod)}</strong>
+        </div>
+        <ul style="list-style:none;padding:0;margin:0 0 12px;font-size:.85rem">${itemRows}</ul>
+        <div style="display:flex;justify-content:space-between;font-weight:800;color:#092840;margin-bottom:14px">
+          <span>Estimated Total</span>
+          <span>${orderPayload.totalAmount > 0 ? '₹' + orderPayload.totalAmount.toLocaleString('en-IN') : 'Quote on Confirmation'}</span>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" id="btn-track-this-order" data-code="${esc(orderPayload.orderCode)}" class="shop-add-btn" style="background:var(--shop-gold);border-color:var(--shop-gold);color:var(--shop-navy)">Track Order</button>
+          <a class="shop-add-btn" style="text-decoration:none;text-align:center" href="https://wa.me/919978648583?text=${waMsg}" target="_blank" rel="noopener noreferrer">Send on WhatsApp ↗</a>
+          <button type="button" id="btn-continue-shopping" class="shop-cat-btn" style="width:100%;margin-top:4px">Continue Shopping</button>
+        </div>
       </div>`;
+
+    $('#btn-copy-order-id')?.addEventListener('click', () => {
+      navigator.clipboard?.writeText(orderPayload.orderCode);
+      $('#btn-copy-order-id').textContent = 'Copied ✓';
+    });
+    $('#btn-track-this-order')?.addEventListener('click', () => {
+      $('#shop-drawer-backdrop').hidden = true;
+      $('#shop-track-input').value = orderPayload.orderCode;
+      $('#shop-track-backdrop').hidden = false;
+      lookupOrder(orderPayload.orderCode);
+    });
+    $('#btn-continue-shopping')?.addEventListener('click', () => {
+      $('#shop-drawer-backdrop').hidden = true;
+      if (checkoutView) checkoutView.hidden = false;
+      statusBox.hidden = true;
+    });
 
     state.cart = [];
     saveCart();
     renderCart();
     e.target.reset();
+  }
+
+  function showToast(msg) {
+    const t = $('#shop-toast');
+    if (!t) return;
+    $('#shop-toast-msg').textContent = msg;
+    t.hidden = false;
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => { t.hidden = true; }, 3500);
+  }
+
+  async function lookupOrder(rawCode) {
+    const code = String(rawCode || '').trim().toUpperCase();
+    const box = $('#shop-track-result');
+    if (!box) return;
+    if (!code) return;
+    box.innerHTML = '<p style="color:var(--shop-muted)">Checking order status...</p>';
+
+    let order = null;
+    try {
+      const res = await fetch(`api/orders.php?code=${encodeURIComponent(code)}`, { cache: 'no-store' });
+      if (res.ok) {
+        const data = await res.json();
+        if (data && data.order) order = data.order;
+      }
+    } catch (e) {}
+
+    if (!order) {
+      try {
+        const local = JSON.parse(localStorage.getItem(ORDERS_KEY) || '[]');
+        order = local.find((o) => String(o.orderCode || '').toUpperCase() === code) || null;
+      } catch (e) {}
+    }
+
+    if (!order) {
+      box.innerHTML = `<p style="color:#a62626;font-weight:600">No order found with ID <code>${esc(code)}</code>. Please check your Order Number and try again.</p>`;
+      return;
+    }
+
+    const stages = ['Pending', 'Confirmed', 'Dispatched', 'Delivered'];
+    const curIdx = stages.indexOf(order.status);
+    const stepsHtml = order.status === 'Cancelled'
+      ? '<div style="background:#fff5f5;border:1px solid #f2c4c4;color:#a62626;padding:10px;border-radius:8px;font-weight:700;text-align:center;margin:12px 0">Order Cancelled</div>'
+      : `<div class="shop-track-steps">${stages.map((st, idx) => {
+          const cls = idx < curIdx ? 'is-done' : (idx === curIdx ? 'is-current' : '');
+          return `<div class="shop-track-step ${cls}">${esc(st)}</div>`;
+        }).join('')}</div>`;
+
+    const itemsHtml = (order.items || []).map((i) => `<li>${esc(i.name)} × <strong>${i.qty}</strong></li>`).join('');
+    box.innerHTML = `
+      <div style="background:#faf8f2;border:1px solid var(--shop-line);border-radius:10px;padding:16px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+          <strong style="color:#092840;font-size:1.02rem">${esc(order.orderCode)}</strong>
+          <span class="shop-badge">${esc(order.buyerType)} · ${esc(order.status)}</span>
+        </div>
+        ${stepsHtml}
+        <p style="margin:6px 0;font-size:.85rem;color:#0f2233">
+          <strong>${esc(order.customerName)}</strong> · ${esc(order.city)}, ${esc(order.state)}
+        </p>
+        <ul style="margin:6px 0 0 18px;font-size:.84rem;color:#092840">${itemsHtml}</ul>
+      </div>`;
   }
 
   function wire() {
@@ -314,7 +427,11 @@
       }
       saveCart();
       renderCart();
-      $('#shop-drawer-backdrop').hidden = false;
+      const origTxt = btn.textContent;
+      btn.textContent = '✓ Added';
+      btn.classList.add('is-added');
+      setTimeout(() => { btn.textContent = origTxt; btn.classList.remove('is-added'); }, 1200);
+      showToast(`Added "${p.name}" (×${qty}) to Order Bag`);
     });
 
     $('#shop-cart-items')?.addEventListener('click', (e) => {
@@ -325,12 +442,30 @@
       renderCart();
     });
 
-    $('#shop-open-cart')?.addEventListener('click', () => {
+    const openBag = () => {
       renderCart();
+      if ($('#shop-checkout-view')) $('#shop-checkout-view').hidden = false;
+      if ($('#shop-order-status')) $('#shop-order-status').hidden = true;
       $('#shop-drawer-backdrop').hidden = false;
+    };
+
+    $('#shop-open-cart')?.addEventListener('click', openBag);
+    $('#shop-toast-view')?.addEventListener('click', () => {
+      $('#shop-toast').hidden = true;
+      openBag();
     });
     $('#shop-close-cart')?.addEventListener('click', () => {
       $('#shop-drawer-backdrop').hidden = true;
+    });
+    $('#shop-open-track')?.addEventListener('click', () => {
+      $('#shop-track-backdrop').hidden = false;
+    });
+    $('#shop-close-track')?.addEventListener('click', () => {
+      $('#shop-track-backdrop').hidden = true;
+    });
+    $('#shop-track-form')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      lookupOrder($('#shop-track-input').value);
     });
     $('#shop-order-form')?.addEventListener('submit', submitOrder);
   }

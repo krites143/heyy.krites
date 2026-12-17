@@ -345,3 +345,90 @@
   border-radius: 10px;
   padding: 16px;
 }
+
+.shop-add-btn.is-added {
+  background: var(--shop-ok);
+  border-color: var(--shop-ok);
+}
+
+.shop-toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--shop-navy);
+  color: #fff;
+  border: 1px solid var(--shop-gold);
+  padding: 11px 18px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 0 12px 30px rgba(9, 40, 64, 0.28);
+  z-index: 150;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.shop-toast[hidden] {
+  display: none;
+}
+
+.shop-toast button {
+  background: var(--shop-gold);
+  color: var(--shop-navy);
+  border: none;
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-weight: 700;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.shop-confirm-card {
+  background: #faf8f2;
+  border: 1px solid var(--shop-line);
+  border-top: 4px solid var(--shop-ok);
+  border-radius: 12px;
+  padding: 20px;
+}
+
+.shop-order-id-box {
+  background: #fff;
+  border: 1px dashed var(--shop-gold);
+  border-radius: 8px;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 12px 0;
+}
+
+.shop-track-steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin: 16px 0;
+}
+
+.shop-track-step {
+  text-align: center;
+  padding: 8px 4px;
+  border-radius: 8px;
+  background: #eef1f4;
+  color: var(--shop-muted);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.shop-track-step.is-done {
+  background: #e6f6ed;
+  color: var(--shop-ok);
+  border: 1px solid #9bd3b5;
+}
+
+.shop-track-step.is-current {
+  background: var(--shop-navy);
+  color: #fff;
+}
