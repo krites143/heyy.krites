@@ -23,6 +23,22 @@ body.adm-body {
   min-height: 100vh;
 }
 
+.skip-to-content {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  background: var(--adm-gold);
+  color: var(--adm-navy);
+  padding: 10px 16px;
+  font-weight: 700;
+  z-index: 9999;
+}
+
+.skip-to-content:focus {
+  left: 12px;
+  top: 12px;
+}
+
 .adm-topbar {
   background: var(--adm-navy);
   color: #fff;
