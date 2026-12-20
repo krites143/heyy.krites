@@ -46,6 +46,13 @@
   ],
   "shortcuts": [
     {
+      "name": "Kotwari Shop (B2C & B2B)",
+      "short_name": "Shop",
+      "description": "Order Kotwari products online for retail or wholesale",
+      "url": "shop.html",
+      "icons": [{ "src": "android-chrome-192x192.png", "sizes": "192x192" }]
+    },
+    {
       "name": "Products Catalog",
       "short_name": "Products",
       "description": "Browse 70+ authentic FMCG and rural products",

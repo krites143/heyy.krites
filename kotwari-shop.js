@@ -550,6 +550,18 @@
     $('#shop-close-track')?.addEventListener('click', () => {
       $('#shop-track-backdrop').hidden = true;
     });
+    $('#shop-drawer-backdrop')?.addEventListener('click', (e) => {
+      if (e.target.id === 'shop-drawer-backdrop') e.currentTarget.hidden = true;
+    });
+    $('#shop-track-backdrop')?.addEventListener('click', (e) => {
+      if (e.target.id === 'shop-track-backdrop') e.currentTarget.hidden = true;
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if ($('#shop-drawer-backdrop')) $('#shop-drawer-backdrop').hidden = true;
+        if ($('#shop-track-backdrop')) $('#shop-track-backdrop').hidden = true;
+      }
+    });
     $('#shop-track-form')?.addEventListener('submit', (e) => {
       e.preventDefault();
       lookupOrder($('#shop-track-input').value, $('#shop-track-phone4')?.value || '');
