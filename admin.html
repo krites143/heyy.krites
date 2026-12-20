@@ -107,16 +107,18 @@
         <div id="adm-product-grid" class="adm-product-grid"></div>
       </div>
 
-      <!-- TAB 1B: ORDERS (B2C & B2B) -->
+      <!-- TAB 1B: ORDERS (B2C & B2B ENTERPRISE CONSOLE) -->
       <div id="tab-orders" class="adm-tabpanel" hidden>
+        <div id="adm-order-kpis" class="adm-order-kpis"></div>
         <div class="adm-toolbar">
           <div class="adm-filters">
-            <select id="adm-order-type-filter" class="adm-select" style="max-width:200px" aria-label="Filter by buyer type">
+            <input id="adm-order-search" class="adm-input" type="search" placeholder="Search Order ID, Customer, Phone, Company, City..." style="max-width:300px" aria-label="Search orders">
+            <select id="adm-order-type-filter" class="adm-select" style="max-width:180px" aria-label="Filter by buyer type">
               <option value="all">All Orders (B2C &amp; B2B)</option>
               <option value="B2C">Retail (B2C)</option>
               <option value="B2B">Wholesale (B2B)</option>
             </select>
-            <select id="adm-order-status-filter" class="adm-select" style="max-width:200px" aria-label="Filter by order status">
+            <select id="adm-order-status-filter" class="adm-select" style="max-width:170px" aria-label="Filter by order status">
               <option value="all">All Statuses</option>
               <option value="Pending">Pending</option>
               <option value="Confirmed">Confirmed</option>
@@ -125,9 +127,12 @@
               <option value="Cancelled">Cancelled</option>
             </select>
           </div>
-          <button type="button" id="adm-export-orders-btn" class="adm-btn adm-btn-outline">Export Orders JSON</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" id="adm-export-orders-csv" class="adm-btn adm-btn-outline adm-btn-sm">Export CSV (Excel)</button>
+            <button type="button" id="adm-export-orders-btn" class="adm-btn adm-btn-outline adm-btn-sm">Export JSON</button>
+          </div>
         </div>
-        <div id="adm-orders-list" class="adm-panel"></div>
+        <div id="adm-orders-list"></div>
       </div>
 
       <!-- TAB 2: PAGE MANAGER -->
@@ -371,6 +376,17 @@
 
         <button type="submit" class="adm-btn adm-btn-gold" style="width:100%">Save Product</button>
       </form>
+    </div>
+  </div>
+
+  <!-- Order Detail Inspector Modal -->
+  <div id="adm-order-modal" class="adm-modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="adm-order-modal-title">
+    <div class="adm-modal">
+      <div class="adm-modal-head">
+        <h2 id="adm-order-modal-title">Order Details</h2>
+        <button type="button" id="adm-order-modal-close" class="adm-btn adm-btn-outline adm-btn-sm">Close ✕</button>
+      </div>
+      <div id="adm-order-modal-body"></div>
     </div>
   </div>
 

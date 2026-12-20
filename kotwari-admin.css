@@ -524,3 +524,77 @@ body.adm-body {
     grid-template-columns: 1fr;
   }
 }
+
+/* Enterprise Orders Console */
+.adm-order-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.adm-table-wrap {
+  overflow-x: auto;
+  background: var(--adm-surface);
+  border: 1px solid var(--adm-line);
+  border-radius: var(--adm-radius);
+}
+
+.adm-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+.adm-table th {
+  text-align: left;
+  padding: 12px 14px;
+  background: #f8f5ed;
+  color: var(--adm-navy);
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border-bottom: 1px solid var(--adm-line);
+  white-space: nowrap;
+}
+
+.adm-table td {
+  padding: 13px 14px;
+  border-bottom: 1px solid #f1efe6;
+  vertical-align: middle;
+}
+
+.adm-table tr:hover td {
+  background: #fcfbf7;
+}
+
+.adm-status-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.adm-status-Pending { background: #fff4e5; color: #9a6700; }
+.adm-status-Confirmed { background: #e8f1ff; color: #164e9e; }
+.adm-status-Dispatched { background: #f3e8ff; color: #6b21a8; }
+.adm-status-Delivered { background: #e6f6ed; color: #1b6e44; }
+.adm-status-Cancelled { background: #fff0f0; color: #a62626; }
+
+@media print {
+  .adm-topbar, .adm-stats, .adm-tabs, #tab-products, #tab-orders, #tab-pages, #tab-publish, #adm-product-modal, #adm-toast, #adm-order-modal-actions {
+    display: none !important;
+  }
+  #adm-order-modal {
+    position: static !important;
+    background: #fff !important;
+    padding: 0 !important;
+  }
+  #adm-order-modal .adm-modal {
+    box-shadow: none !important;
+    max-width: 100% !important;
+    max-height: none !important;
+  }
+}

@@ -67,7 +67,13 @@
           <button type="button" class="shop-cat-btn" data-cat="eggs">Eggs</button>
         </div>
         <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-          <input id="shop-search" class="shop-input" type="search" placeholder="Search products..." style="width:210px" aria-label="Search shop products">
+          <input id="shop-search" class="shop-input" type="search" placeholder="Search products..." style="width:190px" aria-label="Search shop products">
+          <select id="shop-sort" class="shop-select" style="width:170px" aria-label="Sort products">
+            <option value="featured">Sort: Featured</option>
+            <option value="name-asc">Name: A to Z</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
+          </select>
           <button type="button" id="shop-open-track" class="shop-cat-btn" style="border-color:var(--shop-gold);font-weight:700">Track Order</button>
           <button type="button" id="shop-open-cart" class="shop-cart-trigger">
             <span>Order Bag</span>
@@ -89,6 +95,10 @@
       </div>
 
       <div id="shop-checkout-view">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+          <strong style="font-size:.82rem;color:var(--shop-muted)">ORDER ITEMS</strong>
+          <button type="button" id="shop-clear-cart" style="background:none;border:none;color:#a62626;font-size:.78rem;font-weight:700;cursor:pointer">Clear Bag</button>
+        </div>
         <div id="shop-cart-items"></div>
         <div style="display:flex;justify-content:space-between;font-weight:800;color:var(--shop-navy);padding:8px 0;border-bottom:1px solid var(--shop-line)">
           <span>Estimated Total</span>
@@ -173,10 +183,12 @@
         <h2>Track Your Order</h2>
         <button type="button" id="shop-close-track" style="border:1px solid #e2dfd3;background:#fff;border-radius:8px;padding:6px 12px;cursor:pointer;font-weight:700">Close ✕</button>
       </div>
-      <form id="shop-track-form" style="display:flex;gap:8px;margin-bottom:16px">
-        <input id="shop-track-input" class="shop-input" type="text" placeholder="Enter Order ID (e.g. KTW-20261218-1234)" required>
-        <button type="submit" class="shop-add-btn" style="flex:0 0 auto;padding:10px 18px">Track</button>
+      <form id="shop-track-form" style="display:grid;grid-template-columns:1fr 120px auto;gap:8px;margin-bottom:12px">
+        <input id="shop-track-input" class="shop-input" type="text" placeholder="Order ID (KTW-...)" required>
+        <input id="shop-track-phone4" class="shop-input" type="text" maxlength="4" pattern="\d{4}" placeholder="Last 4 phone" aria-label="Last 4 digits of phone (optional)">
+        <button type="submit" class="shop-add-btn" style="padding:10px 16px">Track</button>
       </form>
+      <div id="shop-recent-orders" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px"></div>
       <div id="shop-track-result"></div>
     </div>
   </div>

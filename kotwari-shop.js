@@ -10,6 +10,7 @@
     cart: [],
     buyerType: 'B2C', // 'B2C' or 'B2B'
     category: 'all',
+    sort: 'featured',
     query: '',
     useDatabaseApi: false
   };
@@ -95,13 +96,21 @@
     if (!grid) return;
 
     const q = state.query.trim().toLowerCase();
-    const list = state.products.filter((p) => {
+    let list = state.products.filter((p) => {
       if (state.category !== 'all' && p.category !== state.category) return false;
       if (!q) return true;
       return (p.name || '').toLowerCase().includes(q) ||
              (p.subtitle || '').toLowerCase().includes(q) ||
              (p.category || '').toLowerCase().includes(q);
     });
+
+    if (state.sort === 'name-asc') {
+      list = [...list].sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+    } else if (state.sort === 'price-asc') {
+      list = [...list].sort((a, b) => getUnitPrice(a) - getUnitPrice(b));
+    } else if (state.sort === 'price-desc') {
+      list = [...list].sort((a, b) => getUnitPrice(b) - getUnitPrice(a));
+    }
 
     if (!list.length) {
       grid.innerHTML = '<p style="color:var(--shop-muted);grid-column:1/-1">No products found for this filter.</p>';
@@ -119,20 +128,20 @@
 
       return `
         <article class="shop-card">
-          <div class="shop-card-media">
+          <a class="shop-card-media" href="${esc(p.filename || '#')}" title="View full specifications">
             ${badge.text ? `<span class="shop-badge ${badge.cls}">${esc(badge.text)}</span>` : ''}
             <img src="${esc(p.primaryImage)}" alt="${esc(p.name)}" loading="lazy">
-          </div>
+          </a>
           <div class="shop-card-body">
-            <span class="shop-card-cat">${esc(p.categoryLabel || p.category)}</span>
-            <h3 class="shop-card-title">${esc(p.name)}</h3>
+            <span class="shop-card-cat">${esc(p.categoryLabel || p.category)} · ${state.buyerType === 'B2B' ? 'Min 10' : 'Retail'}</span>
+            <h3 class="shop-card-title"><a href="${esc(p.filename || '#')}" style="color:inherit;text-decoration:none">${esc(p.name)}</a></h3>
             <p class="shop-card-sub">${esc(p.subtitle || '')}</p>
             <div class="shop-price-row">
               <span class="shop-price">${esc(priceText)}</span>
               <span class="shop-pack-info">${esc((p.packs || '').split('·')[0] || '')}</span>
             </div>
             <div class="shop-card-actions">
-              <input class="shop-qty" type="number" min="${minQty}" value="${minQty}" aria-label="Quantity for ${esc(p.name)}">
+              <input class="shop-qty" type="number" min="${minQty}" max="10000" value="${minQty}" aria-label="Quantity for ${esc(p.name)}">
               <button type="button" class="shop-add-btn" data-add-id="${esc(p.id)}">Add to Order</button>
             </div>
           </div>
@@ -160,8 +169,15 @@
         <div class="shop-cart-item">
           <img src="${esc(item.image)}" alt="${esc(item.name)}">
           <div style="flex:1">
-            <strong style="display:block;font-size:.9rem;color:var(--shop-navy)">${esc(item.name)}</strong>
-            <small style="color:var(--shop-muted)">Qty: ${item.qty} × ${item.unitPrice > 0 ? '₹' + item.unitPrice : 'Quote'}</small>
+            <strong style="display:block;font-size:.88rem;color:var(--shop-navy)">${esc(item.name)}</strong>
+            <small style="color:var(--shop-muted)">${item.unitPrice > 0 ? '₹' + item.unitPrice + ' / unit' : 'Quote'} (${esc(item.buyerType)})</small>
+            <div style="margin-top:6px">
+              <span class="shop-stepper">
+                <button type="button" data-dec-idx="${idx}" aria-label="Decrease quantity">-</button>
+                <span>${item.qty}</span>
+                <button type="button" data-inc-idx="${idx}" aria-label="Increase quantity">+</button>
+              </span>
+            </div>
           </div>
           <button type="button" data-rm-idx="${idx}" style="border:1px solid #e2dfd3;background:#fff;border-radius:6px;padding:4px 8px;cursor:pointer" aria-label="Remove item">✕</button>
         </div>`;
@@ -183,24 +199,37 @@
     });
   }
 
+  function generateSecureOrderCode() {
+    const arr = new Uint8Array(3);
+    crypto.getRandomValues(arr);
+    const hex = Array.from(arr).map((b) => b.toString(16).padStart(2, '0')).join('').toUpperCase();
+    return `KTW-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}-${hex}`;
+  }
+
   async function submitOrder(e) {
     e.preventDefault();
     if (!state.cart.length) {
-      alert('Please add at least one product to your order.');
+      showToast('Your Order Bag is empty — add products first.');
       return;
     }
 
     const hp = $('#order-hp')?.value || '';
     if (hp.trim() !== '') return;
 
+    const phoneVal = $('#order-phone').value.trim();
+    if (phoneVal.replace(/\D/g, '').length < 7) {
+      alert('Please enter a valid mobile or WhatsApp number.');
+      return;
+    }
+
     const total = state.cart.reduce((s, i) => s + (Number(i.unitPrice) || 0) * (Number(i.qty) || 1), 0);
-    const orderCode = `KTW-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}-${Math.floor(1000 + Math.random() * 9000)}`;
+    const orderCode = generateSecureOrderCode();
 
     const orderPayload = {
       orderCode,
       buyerType: $('#order-buyer-type').value,
       customerName: $('#order-name').value.trim(),
-      phone: $('#order-phone').value.trim(),
+      phone: phoneVal,
       email: $('#order-email').value.trim(),
       companyName: $('#order-company')?.value.trim() || '',
       gstNumber: $('#order-gst')?.value.trim() || '',
@@ -213,7 +242,8 @@
       items: state.cart,
       totalAmount: total,
       status: 'Pending',
-      createdAt: new Date().toISOString()
+      createdAt: new Date().toISOString(),
+      _hp: hp
     };
 
     let savedInDb = false;
@@ -227,8 +257,14 @@
         const data = await res.json();
         if (data.ok) {
           orderPayload.orderCode = data.orderCode || orderCode;
+          if (typeof data.totalAmount === 'number') orderPayload.totalAmount = data.totalAmount;
+          if (Array.isArray(data.items)) orderPayload.items = data.items;
           savedInDb = true;
         }
+      } else if (res.status === 400 || res.status === 429) {
+        const errData = await res.json().catch(() => ({}));
+        alert(errData.error || 'Unable to submit order. Please check your details.');
+        return;
       }
     } catch (err) {}
 
@@ -289,6 +325,7 @@
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <button type="button" id="btn-track-this-order" data-code="${esc(orderPayload.orderCode)}" class="shop-add-btn" style="background:var(--shop-gold);border-color:var(--shop-gold);color:var(--shop-navy)">Track Order</button>
           <a class="shop-add-btn" style="text-decoration:none;text-align:center" href="https://wa.me/919978648583?text=${waMsg}" target="_blank" rel="noopener noreferrer">Send on WhatsApp ↗</a>
+          <button type="button" id="btn-print-receipt" class="shop-cat-btn" style="flex:1">Print / Save Receipt</button>
           <button type="button" id="btn-continue-shopping" class="shop-cat-btn" style="width:100%;margin-top:4px">Continue Shopping</button>
         </div>
       </div>`;
@@ -297,6 +334,7 @@
       navigator.clipboard?.writeText(orderPayload.orderCode);
       $('#btn-copy-order-id').textContent = 'Copied ✓';
     });
+    $('#btn-print-receipt')?.addEventListener('click', () => window.print());
     $('#btn-track-this-order')?.addEventListener('click', () => {
       $('#shop-drawer-backdrop').hidden = true;
       $('#shop-track-input').value = orderPayload.orderCode;
@@ -324,8 +362,22 @@
     t._timer = setTimeout(() => { t.hidden = true; }, 3500);
   }
 
-  async function lookupOrder(rawCode) {
+  function renderRecentOrdersChips() {
+    const box = $('#shop-recent-orders');
+    if (!box) return;
+    try {
+      const local = JSON.parse(localStorage.getItem(ORDERS_KEY) || '[]');
+      if (!local.length) { box.innerHTML = ''; return; }
+      box.innerHTML = '<small style="color:var(--shop-muted);align-self:center">Recent:</small>' +
+        local.slice(0, 4).map((o) => `<button type="button" class="shop-recent-chip" data-recent-code="${esc(o.orderCode)}">${esc(o.orderCode)}</button>`).join('');
+    } catch (e) {
+      box.innerHTML = '';
+    }
+  }
+
+  async function lookupOrder(rawCode, phone4 = '') {
     const code = String(rawCode || '').trim().toUpperCase();
+    const cleanP4 = String(phone4 || '').replace(/\D/g, '').slice(-4);
     const box = $('#shop-track-result');
     if (!box) return;
     if (!code) return;
@@ -333,7 +385,7 @@
 
     let order = null;
     try {
-      const res = await fetch(`api/orders.php?code=${encodeURIComponent(code)}`, { cache: 'no-store' });
+      const res = await fetch(`api/orders.php?code=${encodeURIComponent(code)}&phone4=${encodeURIComponent(cleanP4)}`, { cache: 'no-store' });
       if (res.ok) {
         const data = await res.json();
         if (data && data.order) order = data.order;
@@ -369,6 +421,7 @@
           <span class="shop-badge">${esc(order.buyerType)} · ${esc(order.status)}</span>
         </div>
         ${stepsHtml}
+        ${order.trackingRef ? `<p style="margin:6px 0;font-size:.84rem;color:#1b6e44"><strong>Dispatch Ref:</strong> ${esc(order.trackingRef)}</p>` : ''}
         <p style="margin:6px 0;font-size:.85rem;color:#0f2233">
           <strong>${esc(order.customerName)}</strong> · ${esc(order.city)}, ${esc(order.state)}
         </p>
@@ -403,6 +456,10 @@
       state.query = e.target.value;
       renderProducts();
     });
+    $('#shop-sort')?.addEventListener('change', (e) => {
+      state.sort = e.target.value;
+      renderProducts();
+    });
 
     $('#shop-grid')?.addEventListener('click', (e) => {
       const btn = e.target.closest('button[data-add-id]');
@@ -435,9 +492,32 @@
     });
 
     $('#shop-cart-items')?.addEventListener('click', (e) => {
+      const dec = e.target.closest('button[data-dec-idx]');
+      if (dec) {
+        const idx = Number(dec.dataset.decIdx);
+        if (state.cart[idx].qty > 1) state.cart[idx].qty -= 1;
+        else state.cart.splice(idx, 1);
+        saveCart();
+        renderCart();
+        return;
+      }
+      const inc = e.target.closest('button[data-inc-idx]');
+      if (inc) {
+        const idx = Number(inc.dataset.incIdx);
+        state.cart[idx].qty += 1;
+        saveCart();
+        renderCart();
+        return;
+      }
       const rm = e.target.closest('button[data-rm-idx]');
       if (!rm) return;
       state.cart.splice(Number(rm.dataset.rmIdx), 1);
+      saveCart();
+      renderCart();
+    });
+
+    $('#shop-clear-cart')?.addEventListener('click', () => {
+      state.cart = [];
       saveCart();
       renderCart();
     });
@@ -458,14 +538,21 @@
       $('#shop-drawer-backdrop').hidden = true;
     });
     $('#shop-open-track')?.addEventListener('click', () => {
+      renderRecentOrdersChips();
       $('#shop-track-backdrop').hidden = false;
+    });
+    $('#shop-recent-orders')?.addEventListener('click', (e) => {
+      const chip = e.target.closest('button[data-recent-code]');
+      if (!chip) return;
+      $('#shop-track-input').value = chip.dataset.recentCode;
+      lookupOrder(chip.dataset.recentCode, $('#shop-track-phone4')?.value || '');
     });
     $('#shop-close-track')?.addEventListener('click', () => {
       $('#shop-track-backdrop').hidden = true;
     });
     $('#shop-track-form')?.addEventListener('submit', (e) => {
       e.preventDefault();
-      lookupOrder($('#shop-track-input').value);
+      lookupOrder($('#shop-track-input').value, $('#shop-track-phone4')?.value || '');
     });
     $('#shop-order-form')?.addEventListener('submit', submitOrder);
   }

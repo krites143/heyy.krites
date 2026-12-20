@@ -242,43 +242,169 @@
   }
 
   function renderOrders() {
+    const kpiBox = $('#adm-order-kpis');
+    if (kpiBox) {
+      const totalOrd = state.orders.length;
+      const pendingOrd = state.orders.filter((o) => o.status === 'Pending').length;
+      const b2bOrd = state.orders.filter((o) => o.buyerType === 'B2B').length;
+      const rev = state.orders.filter((o) => o.status !== 'Cancelled').reduce((s, o) => s + (Number(o.totalAmount) || 0), 0);
+      kpiBox.innerHTML = `
+        <div class="adm-stat-card"><div class="adm-stat-label">Total Orders</div><div class="adm-stat-val">${totalOrd}</div></div>
+        <div class="adm-stat-card"><div class="adm-stat-label">Pending Action</div><div class="adm-stat-val" style="color:#9a6700">${pendingOrd}</div></div>
+        <div class="adm-stat-card"><div class="adm-stat-label">B2B Wholesale</div><div class="adm-stat-val">${b2bOrd}</div></div>
+        <div class="adm-stat-card"><div class="adm-stat-label">Order Value</div><div class="adm-stat-val">₹${rev.toLocaleString('en-IN')}</div></div>`;
+    }
+
     const box = $('#adm-orders-list');
     if (!box) return;
+    const q = ($('#adm-order-search')?.value || '').trim().toLowerCase();
     const typeF = $('#adm-order-type-filter')?.value || 'all';
     const statusF = $('#adm-order-status-filter')?.value || 'all';
     const list = state.orders.filter((o) => {
       if (typeF !== 'all' && o.buyerType !== typeF) return false;
       if (statusF !== 'all' && o.status !== statusF) return false;
-      return true;
+      if (!q) return true;
+      return (o.orderCode || '').toLowerCase().includes(q) ||
+             (o.customerName || '').toLowerCase().includes(q) ||
+             (o.phone || '').toLowerCase().includes(q) ||
+             (o.companyName || '').toLowerCase().includes(q) ||
+             (o.city || '').toLowerCase().includes(q) ||
+             (o.items || []).some((i) => (i.name || '').toLowerCase().includes(q));
     });
+
     if (!list.length) {
-      box.innerHTML = '<p style="color:var(--adm-muted);margin:0">No orders recorded yet. Orders placed from <strong>shop.html</strong> appear here.</p>';
+      box.innerHTML = '<div class="adm-panel"><p style="color:var(--adm-muted);margin:0">No orders match your filter. Orders placed from <strong>shop.html</strong> appear here.</p></div>';
       return;
     }
-    box.innerHTML = list.map((o) => {
-      const itemsHtml = (o.items || []).map((i) => `<li>${esc(i.name)} × <strong>${i.qty}</strong>${i.unitPrice > 0 ? ` (₹${i.unitPrice * i.qty})` : ''}</li>`).join('');
-      return `
-        <div style="border-bottom:1px solid #ece8dc;padding:16px 0">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
-            <div>
-              <strong style="color:var(--adm-navy);font-size:1.02rem">${esc(o.orderCode)}</strong>
-              <span class="adm-badge" style="margin-left:8px">${esc(o.buyerType)}</span>
-              ${o.companyName ? `<span class="adm-badge adm-badge-ok" style="margin-left:6px">${esc(o.companyName)}</span>` : ''}
-            </div>
-            <div style="display:flex;gap:8px;align-items:center">
-              <select class="adm-select" style="width:auto;padding:6px 10px" data-order-status="${esc(o.orderCode)}">
-                ${['Pending', 'Confirmed', 'Dispatched', 'Delivered', 'Cancelled'].map((s) => `<option value="${s}" ${o.status === s ? 'selected' : ''}>${s}</option>`).join('')}
-              </select>
-            </div>
-          </div>
-          <p style="margin:8px 0 6px;font-size:.88rem;color:var(--adm-ink)">
-            <strong>${esc(o.customerName)}</strong> · <a href="tel:${esc(o.phone)}">${esc(o.phone)}</a> ${o.email ? `· ${esc(o.email)}` : ''}<br>
-            <span style="color:var(--adm-muted)">${esc(o.address)}, ${esc(o.city)}, ${esc(o.state)} - ${esc(o.pincode)} · Payment: ${esc(o.paymentMethod)}</span>
+
+    box.innerHTML = `
+      <div class="adm-table-wrap">
+        <table class="adm-table">
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>Date</th>
+              <th>Customer / Company</th>
+              <th>Type</th>
+              <th>Items</th>
+              <th>Total</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${list.map((o) => {
+              const itemCount = (o.items || []).reduce((s, i) => s + (Number(i.qty) || 1), 0);
+              const dateStr = (o.createdAt || '').slice(0, 16).replace('T', ' ');
+              return `
+                <tr>
+                  <td><strong style="color:var(--adm-navy)">${esc(o.orderCode)}</strong></td>
+                  <td style="white-space:nowrap;color:var(--adm-muted)">${esc(dateStr)}</td>
+                  <td>
+                    <strong>${esc(o.customerName)}</strong>
+                    ${o.companyName ? `<div style="font-size:.78rem;color:#7a5818">${esc(o.companyName)}</div>` : ''}
+                    <div style="font-size:.78rem;color:var(--adm-muted)">${esc(o.phone)} · ${esc(o.city)}</div>
+                  </td>
+                  <td><span class="adm-badge">${esc(o.buyerType)}</span></td>
+                  <td>${itemCount} unit(s)</td>
+                  <td><strong>${o.totalAmount > 0 ? '₹' + Number(o.totalAmount).toLocaleString('en-IN') : 'Quote'}</strong></td>
+                  <td><span class="adm-status-pill adm-status-${esc(o.status)}">${esc(o.status)}</span></td>
+                  <td><button type="button" class="adm-btn adm-btn-sm" data-view-order="${esc(o.orderCode)}">Manage</button></td>
+                </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>`;
+  }
+
+  function openOrderInspector(code) {
+    const o = state.orders.find((x) => x.orderCode === code);
+    if (!o) return;
+    $('#adm-order-modal-title').textContent = `Order ${o.orderCode}`;
+    const itemsRows = (o.items || []).map((i) => `
+      <tr>
+        <td>${esc(i.name)}</td>
+        <td>${i.qty}</td>
+        <td>${i.unitPrice > 0 ? '₹' + Number(i.unitPrice).toLocaleString('en-IN') : 'Quote'}</td>
+        <td><strong>${i.unitPrice > 0 ? '₹' + (i.unitPrice * i.qty).toLocaleString('en-IN') : 'Quote'}</strong></td>
+      </tr>`).join('');
+
+    const waUpdate = encodeURIComponent(`Hello ${o.customerName}, update on your Kotwari International order ${o.orderCode}: Status is now "${o.status}".${o.trackingRef ? ' Tracking Ref: ' + o.trackingRef : ''}`);
+    const phoneDigits = String(o.phone || '').replace(/\D/g, '');
+    const waHref = `https://wa.me/${phoneDigits.length === 10 ? '91' + phoneDigits : phoneDigits}?text=${waUpdate}`;
+
+    $('#adm-order-modal-body').innerHTML = `
+      <div class="adm-grid-2" style="margin-bottom:16px">
+        <div style="background:#faf8f2;padding:14px;border-radius:10px;border:1px solid var(--adm-line)">
+          <div class="adm-stat-label">Customer Details (${esc(o.buyerType)})</div>
+          <p style="margin:6px 0 0;font-size:.9rem;line-height:1.55">
+            <strong>${esc(o.customerName)}</strong><br>
+            ${o.companyName ? `Company: <strong>${esc(o.companyName)}</strong><br>` : ''}
+            ${o.gstNumber ? `GST: ${esc(o.gstNumber)}<br>` : ''}
+            Phone: <a href="tel:${esc(o.phone)}">${esc(o.phone)}</a><br>
+            ${o.email ? `Email: ${esc(o.email)}<br>` : ''}
           </p>
-          <ul style="margin:6px 0 8px 18px;font-size:.86rem;color:var(--adm-navy)">${itemsHtml}</ul>
-          <div style="font-size:.84rem;color:var(--adm-muted)">Total: <strong>${o.totalAmount > 0 ? '₹' + o.totalAmount : 'Quote'}</strong> · ${esc((o.createdAt || '').slice(0, 19).replace('T', ' '))}</div>
-        </div>`;
-    }).join('');
+        </div>
+        <div style="background:#faf8f2;padding:14px;border-radius:10px;border:1px solid var(--adm-line)">
+          <div class="adm-stat-label">Shipping &amp; Payment</div>
+          <p style="margin:6px 0 0;font-size:.9rem;line-height:1.55">
+            ${esc(o.address)}<br>
+            ${esc(o.city)}, ${esc(o.state)} - ${esc(o.pincode)}<br>
+            Payment: <strong>${esc(o.paymentMethod)}</strong><br>
+            ${o.notes ? `Customer Note: <em>${esc(o.notes)}</em>` : ''}
+          </p>
+        </div>
+      </div>
+
+      <div class="adm-table-wrap" style="margin-bottom:16px">
+        <table class="adm-table">
+          <thead><tr><th>Product</th><th>Qty</th><th>Unit Price</th><th>Line Total</th></tr></thead>
+          <tbody>${itemsRows}</tbody>
+          <tfoot>
+            <tr>
+              <td colspan="3" style="text-align:right;font-weight:700">Total Amount</td>
+              <td><strong>${o.totalAmount > 0 ? '₹' + Number(o.totalAmount).toLocaleString('en-IN') : 'Quote on Confirmation'}</strong></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+
+      <div id="adm-order-modal-actions" style="background:#f8f5ed;padding:16px;border-radius:10px;border:1px solid var(--adm-line)">
+        <div class="adm-grid-2">
+          <div class="adm-field">
+            <label for="ord-insp-status">Order Status</label>
+            <select id="ord-insp-status" class="adm-select">
+              ${['Pending', 'Confirmed', 'Dispatched', 'Delivered', 'Cancelled'].map((s) => `<option value="${s}" ${o.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+            </select>
+          </div>
+          <div class="adm-field">
+            <label for="ord-insp-track">Courier / Dispatch Tracking Ref</label>
+            <input id="ord-insp-track" class="adm-input" type="text" value="${esc(o.trackingRef || '')}" placeholder="e.g. Delhivery AWB #12345">
+          </div>
+        </div>
+        <div class="adm-field">
+          <label for="ord-insp-note">Internal Dispatch Note</label>
+          <input id="ord-insp-note" class="adm-input" type="text" value="${esc(o.adminNote || '')}" placeholder="Warehouse / dispatch remarks...">
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button type="button" id="ord-insp-save" data-code="${esc(o.orderCode)}" class="adm-btn adm-btn-gold">Save Status &amp; Tracking</button>
+          <a class="adm-btn adm-btn-outline" href="${waHref}" target="_blank" rel="noopener noreferrer">Notify Customer on WhatsApp ↗</a>
+          <button type="button" id="ord-insp-print" class="adm-btn adm-btn-outline">Print Packing Slip</button>
+        </div>
+      </div>`;
+
+    $('#adm-order-modal').hidden = false;
+
+    $('#ord-insp-print')?.addEventListener('click', () => window.print());
+    $('#ord-insp-save')?.addEventListener('click', () => {
+      o.status = $('#ord-insp-status').value;
+      o.trackingRef = $('#ord-insp-track').value.trim();
+      o.adminNote = $('#ord-insp-note').value.trim();
+      localStorage.setItem(STORAGE_ORDERS_KEY, JSON.stringify(state.orders));
+      renderOrders();
+      showToast(`Order ${o.orderCode} saved (${o.status}).`);
+      $('#adm-order-modal').hidden = true;
+    });
   }
 
   function resolveImgSrc(path) {
@@ -890,17 +1016,25 @@
       showToast('Admin passcode updated on this browser.');
     });
 
+    $('#adm-order-search')?.addEventListener('input', renderOrders);
     $('#adm-order-type-filter')?.addEventListener('change', renderOrders);
     $('#adm-order-status-filter')?.addEventListener('change', renderOrders);
-    $('#adm-orders-list')?.addEventListener('change', (e) => {
-      const sel = e.target.closest('select[data-order-status]');
-      if (!sel) return;
-      const ord = state.orders.find((o) => o.orderCode === sel.dataset.orderStatus);
-      if (ord) {
-        ord.status = sel.value;
-        localStorage.setItem(STORAGE_ORDERS_KEY, JSON.stringify(state.orders));
-        showToast(`Order ${ord.orderCode} updated to ${ord.status}`);
-      }
+    $('#adm-orders-list')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-view-order]');
+      if (btn) openOrderInspector(btn.dataset.viewOrder);
+    });
+    $('#adm-order-modal-close')?.addEventListener('click', () => { $('#adm-order-modal').hidden = true; });
+    $('#adm-export-orders-csv')?.addEventListener('click', () => {
+      const headers = ['OrderID', 'Date', 'Type', 'Customer', 'Company', 'Phone', 'City', 'State', 'Total', 'Status', 'Items'];
+      const rows = state.orders.map((o) => [
+        o.orderCode, o.createdAt, o.buyerType, o.customerName, o.companyName || '', o.phone, o.city, o.state, o.totalAmount, o.status,
+        (o.items || []).map((i) => `${i.name} x${i.qty}`).join(' | ')
+      ].map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','));
+      const csv = [headers.join(','), ...rows].join('\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+      a.download = `kotwari-orders-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
     });
     $('#adm-export-orders-btn')?.addEventListener('click', () => {
       const blob = new Blob([JSON.stringify(state.orders, null, 2)], { type: 'application/json' });
