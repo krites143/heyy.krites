@@ -3910,9 +3910,15 @@
       z-index: 1;
     }
 
-    .nph-slide:not(.active) .nph-content {
+    .nph-slide:not(.active) .nph-content-box,
+    .nph-slide:not(.active) .nph-eyebrow,
+    .nph-slide:not(.active) .nph-title,
+    .nph-slide:not(.active) .nph-meta-bar,
+    .nph-slide:not(.active) .nph-desc,
+    .nph-slide:not(.active) .nph-actions {
       opacity: 0 !important;
       visibility: hidden !important;
+      pointer-events: none !important;
       transition: none !important;
     }
 
