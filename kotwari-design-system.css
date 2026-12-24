@@ -552,7 +552,6 @@ header nav .btn-nav,
 }
 
 /* Outline / Ghost Button */
-.btn.light,
 .btn.outline,
 .btn-outline {
   background: transparent !important;
@@ -561,11 +560,25 @@ header nav .btn-nav,
   box-shadow: none !important;
 }
 
-.btn.light:hover,
 .btn.outline:hover,
 .btn-outline:hover {
   background: var(--navy-deep) !important;
   color: var(--white) !important;
+  transform: translateY(-2px) !important;
+}
+
+/* Light Button on Dark Hero Backgrounds */
+.btn.light {
+  background: rgba(9, 40, 64, 0.55) !important;
+  color: #ffffff !important;
+  border: 1px solid #ffffff !important;
+  box-shadow: none !important;
+}
+
+.btn.light:hover {
+  background: #ffffff !important;
+  color: var(--navy-deep) !important;
+  border-color: #ffffff !important;
   transform: translateY(-2px) !important;
 }
 

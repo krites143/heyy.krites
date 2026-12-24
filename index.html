@@ -1106,6 +1106,9 @@
     }
 
     .business {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
       position: relative;
       background: #ffffff;
       border: 1px solid rgba(9, 40, 64, .09);
@@ -3484,7 +3487,8 @@
     .nav-link {
       display: inline-flex;
       align-items: center;
-      padding: 6px 12px;
+      white-space: nowrap;
+      padding: 6px 10px;
       font-weight: 500;
       color: var(--navy);
       text-decoration: none;
@@ -3901,14 +3905,21 @@
       height: 100%;
       opacity: 0;
       visibility: hidden;
-      transition: opacity .42s cubic-bezier(.16, 1, .3, 1), visibility .42s;
+      transition: opacity .32s ease, visibility 0s linear .32s;
       pointer-events: none;
       z-index: 1;
+    }
+
+    .nph-slide:not(.active) .nph-content {
+      opacity: 0 !important;
+      visibility: hidden !important;
+      transition: none !important;
     }
 
     .nph-slide.active {
       opacity: 1;
       visibility: visible;
+      transition: opacity .32s ease, visibility 0s linear 0s;
       pointer-events: auto;
       z-index: 2;
     }
@@ -4216,9 +4227,13 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 44px;
+      gap: 7px;
       height: 44px;
-      border-radius: 50%;
+      padding: 0 16px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      white-space: nowrap;
       background: rgba(255, 255, 255, 0.12);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
@@ -4498,8 +4513,9 @@
       }
 
       .nph-btn-icon {
-        width: 40px;
         height: 40px;
+        padding: 0 14px;
+        font-size: 0.8rem;
       }
 
       .nph-nav-bar {
@@ -5299,7 +5315,7 @@
 <section id="quality" class="reveal"><div class="wrap">${sectionTitle(t('Quality & traceability', 'गुणवत्ता और ट्रेसबिलिटी', 'الجودة والتتبع'), t('Trust, at every step.', 'हर कदम पर भरोसा।', 'الثقة في كل خطوة.'))}<p class="lead muted">${t('The quality framework is designed around source checks, inspection, grading, testing, processing and batch records. QR-enabled product traceability is part of the future roadmap.', 'गुणवत्ता ढांचा स्रोत जांच, निरीक्षण, ग्रेडिंग, परीक्षण, प्रोसेसिंग और बैच रिकॉर्ड पर आधारित है। QR आधारित ट्रेसबिलिटी भविष्य की योजना का हिस्सा है।', 'يرتكز إطار الجودة على التحقق من المصدر والفحص والفرز والاختبارات والمعالجة وسجلات الدفعات. التتبع عبر رمز QR ضمن الخطة المستقبلية.')}</p><div class="steps">${[t('Source', 'स्रोत', 'المصدر'), t('Inspect', 'निरीक्षण', 'الفحص'), t('Grade & test', 'ग्रेडिंग और जांच', 'الفرز والاختبار'), t('Process', 'प्रोसेसिंग', 'المعالجة'), t('Pack & batch', 'पैकिंग और बैच', 'التعبئة والدفعة'), t('Distribute', 'वितरण', 'التوزيع')].map(x => `<span>${x}</span>`).join('')}</div><p class="hint">${t('Certifications and regulatory details: to be updated after verification. No public batch lookup is connected yet.', 'प्रमाणपत्र और नियामक विवरण सत्यापन के बाद अपडेट होंगे। सार्वजनिक बैच खोज अभी उपलब्ध नहीं है।', 'تحدث الشهادات والبيانات التنظيمية बाद التحقق. خدمة البحث عن الدفعات غير متصلة حالياً.')}</p><div class="grid three impact" id="impact">${[[t('Rural entrepreneurship', 'ग्रामीण उद्यमिता', 'रीada الأعمال الريفية'), t('Creating pathways for farmers, women and young entrepreneurs.', 'किसानों, महिलाओं और युवा उद्यमियों के लिए अवसर की दिशा।', 'إيجاد مسارات للمزارعين والنساء ورواد الأعمال الشباب.')], [t('Local opportunity', 'स्थानीय अवसर', 'فرص محلية'), t('A vision for village enterprise, skills and local employment.', 'ग्रामीण उद्यम, कौशल और स्थानीय रोजगार का विज़न।', 'رؤية للمشاريع القروية والمهارات والتوظيف المحلي.')], [t('Responsible growth', 'जिम्मेदार विकास', 'نمو مسؤول'), t('Working toward efficient supply chains and responsible packaging.', 'कुशल आपूर्ति श्रृंखला और जिम्मेदार पैकेजिंग की दिशा में प्रयास।', 'التوجه نحو سلاسل إمداد فعالة وتعبئة مسؤولة.')]].map(x => `<div><h3>${x[0]}</h3><p class="muted">${x[1]}</p></div>`).join('')}</div></div></section>
 
 
-<section id="farmers" class="reveal"><div class="wrap">${sectionTitle(l.farmers, t('Grow together, from the source.', 'शुरुआत से साथ बढ़ें।', 'ننمو معاً من المصدر.'))}<div class="grid two"><article class="card"><h3>${t('Farmer partnership', 'किसान भागीदारी', 'शराكة المزارعين')}</h3><p>${t('Discuss chicks, feed coordination, medicine support, training, production planning, collection and market linkage. Support and commercial terms are agreed individually.', 'चूजे, फीड समन्वय, दवा सहयोग, प्रशिक्षण, उत्पादन योजना, संग्रह और बाजार से जुड़ाव पर चर्चा करें। सहयोग और व्यावसायिक शर्तें अलग से तय होंगी।', 'नाقश تنسيق الكتاكيت والأعلاف والدعم الدوائي والتدريب وتخطيط الإنتاج والتجميع والربط بالسوق. تحدد شروط الدعم والتجارة لكل شراكة.')}</p>${cta('Farmer', t('Become a farmer partner', 'किसान पार्टनर बनें', 'كن شريكاً مزارعاً'))}</article><article class="card" id="fpo"><p class="eyebrow">${t('Featured FPO', 'FPO परिचय', 'منظمة المنتجين المميزة')}</p><h3>Sahebganj Eggs Producer Organisation Ltd.</h3><p>${t('The network vision includes egg, milk, grain, spice, vegetable and oilseed producer organisations.', 'नेटवर्क विज़न में अंडा, दूध, अनाज, मसाले, सब्जी और तिलहन उत्पादक संगठन शामिल हैं।', 'تشمل رؤية الشبكة منظمات منتجي البيض والحليب والحبوب والتوابل والخضروات والبذور الزيتية.')}</p>${cta('FPO', t('Register FPO interest', 'FPO भागीदारी की पूछताछ', 'سجل اهتمام منظمتك'))}</article></div><div class="actions"><button class="btn outline" data-dialog="portal">${t('Farmer & business portals', 'किसान और बिज़नेस पोर्टल', 'बوابات المزارعين والأعمال')}</button></div></div></section>
+<section id="farmers" class="reveal"><div class="wrap">${sectionTitle(l.farmers, t('Grow together, from the source.', 'शुरुआत से साथ बढ़ें।', 'ننمو معاً من المصدر.'))}<div class="grid two"><article class="card"><h3>${t('Farmer partnership', 'किसान भागीदारी', 'शराكة المزارعين')}</h3><p>${t('Discuss chicks, feed coordination, medicine support, training, production planning, collection and market linkage. Support and commercial terms are agreed individually.', 'चूजे, फीड समन्वय, दवा सहयोग, प्रशिक्षण, उत्पादन योजना, संग्रह और बाजार से जुड़ाव पर चर्चा करें। सहयोग और व्यावसायिक शर्तें अलग से तय होंगी।', 'नाقश تنسيق الكتاكيت والأعلاف والدعم الدوائي والتدريب وتخطيط الإنتاج والتجميع والربط بالسوق. تحدد شروط الدعم والتجارة لكل شراكة.')}</p>${cta('Farmer', t('Become a farmer partner', 'किसान पार्टनर बनें', 'كن شريكاً مزارعاً'))}</article><article class="card" id="fpo"><p class="eyebrow">${t('Featured FPO', 'FPO परिचय', 'منظمة المنتجين المميزة')}</p><h3>Sahebganj Eggs Producer Organisation Ltd.</h3><p>${t('The network vision includes egg, milk, grain, spice, vegetable and oilseed producer organisations.', 'नेटवर्क विज़न में अंडा, दूध, अनाज, मसाले, सब्जी और तिलहन उत्पादक संगठन शामिल हैं।', 'تشمل رؤية الشبكة منظمات منتجي البيض والحليب والحبوب والتوابل والخضروات والبذور الزيتية.')}</p>${cta('FPO', t('Register FPO interest', 'FPO भागीदारी की पूछताछ', 'سجل اهتمام منظمتك'))}</article></div><div class="actions" style="justify-content:center;margin-top:28px"><button class="btn outline" data-dialog="portal">${t('Farmer & business portals', 'किसान और बिज़नेस पोर्टल', 'बوابات المزارعين والأعمال')}</button></div></div></section>
 <section id="reviews" class="band reveal"><div class="wrap">
 ${sectionTitle(t('Partner Voices', 'साझेदार प्रतिक्रिया', 'آراء الشركاء'), t('Built on mutual trust.', 'आपसी विश्वास पर आधारित।', 'مبني على الثقة المتبادلة.'))}
 <p class="muted" style="max-width:720px;margin-bottom:28px">${t('Kotwari is actively onboarding pilot farming cooperatives, distribution partners, and institutional buyers across India and the GCC. Verified partner case studies and reviews will be published here upon independent operational verification.', 'Kotwari भारत और GCC में पायलट किसान सोसायटियों, वितरकों और संस्थागत खरीदारों को जोड़ रहा है। स्वतंत्र सत्यापन के बाद वास्तविक केस स्टडी और समीक्षाएं यहां प्रकाशित की जाएंगी।', 'تقوم كوتواري بإشراك التعاونيات الزراعية وشركاء التوزيع والمشترين المؤسسيين. سيتم نشر دراسات الحالة والآراء المعتمدة هنا فور التحقق منها.')}</p>
@@ -5515,13 +5531,12 @@ ${sectionTitle(t('Frequently Asked Questions', 'अक्सर पूछे ज
           </div>
           <h3><a href="${p.page}" style="color:var(--navy);text-decoration:none">${p.name}</a></h3>
           ${p.sub ? `<div class="product-sub">${p.sub}</div>` : ''}
-          <p class="product-desc">${p.desc}</p>
           ${specsHtml}
           ${packsHtml}
           <div class="product-actions">
             <button type="button" class="btn outline product-quick-action" data-product-idx="${origIdx}" title="${t('Quick Preview', 'त्वरित पूर्वावलोकन', 'معاينة سريعة')}"> ${t('Quick View', 'क्विक व्यू', 'معاينة')}</button>
             <a class="btn" href="${p.page}">${t('Specs →', 'विवरण →', 'المواصفات ←')}</a>
-            <a class="btn outline" href="#partners" data-role="Distributor" data-product="${escapeHTML(p.name)}" title="${t('Direct Enquiry', 'सीधी पूछताछ', 'استفسار مباشر')}"></a>
+            <a class="btn outline" href="#partners" data-role="Distributor" data-product="${escapeHTML(p.name)}" title="${t('Direct Enquiry', 'सीधी पूछताछ', 'استفسار مباشر')}" aria-label="${t('Direct Enquiry for', 'सीधी पूछताछ:', 'استفسار مباشر:')} ${escapeHTML(p.name)}" style="padding:10px 12px;min-width:44px;display:inline-flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></a>
           </div>
         </div>
       </article>
@@ -5789,7 +5804,10 @@ ${sectionTitle(t('Frequently Asked Questions', 'अक्सर पूछे ज
               <svg class="nph-info-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
               <span>${t('Quick Specs', 'त्वरित विवरण', 'المواصفات')}</span>
             </button>
-            <a href="#partners" data-role="Distributor" data-product="${escapeHTML(p.name)}" class="nph-btn-icon" title="${t('Direct Enquiry / Distribution', 'वितरक पूछताछ', 'طلب توزيع مباشر')}">+</a>
+            <a href="#partners" data-role="Distributor" data-product="${escapeHTML(p.name)}" class="nph-btn-icon" title="${t('Direct Enquiry / Distribution', 'वितरक पूछताछ', 'طلب توزيع مباشر')}" aria-label="${t('Direct Enquiry for', 'वितरक पूछताछ:', 'طلب توزيع:')} ${escapeHTML(p.name)}">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+              <span>${t('Enquire', 'पूछताछ', 'استفسار')}</span>
+            </a>
           </div>
         </div>
       </div>
@@ -5807,21 +5825,12 @@ ${sectionTitle(t('Frequently Asked Questions', 'अक्सर पूछे ज
     </div>
   `;
 
-      const dashesHtml = chosen.map((_, idx) => `
-    <button type="button" class="nph-dash-btn ${idx === 0 ? 'active' : ''}" data-dash="${idx}" aria-label="${t('Go to slide', 'स्लाइड पर जाएं', 'الانتقال للشريحة')} ${idx + 1}">
-      <span class="nph-dash-fill" style="width:0%"></span>
-    </button>
-  `).join('');
-
       const navBarHtml = `
     <div class="nph-nav-bar">
       <div class="nph-counter">
         <span class="nph-counter-current" id="nph-counter-current">01</span>
         <span class="nph-counter-sep">/</span>
         <span class="nph-counter-total">${pad2(total)}</span>
-      </div>
-      <div class="nph-timeline" id="nph-timeline" role="tablist">
-        ${dashesHtml}
       </div>
       <div class="nph-arrows">
         <button type="button" class="nph-arrow" id="nph-prev-btn" aria-label="${t('Previous product', 'पिछला उत्पाद', 'المنتج السابق')}">‹</button>
