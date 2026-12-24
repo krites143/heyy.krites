@@ -194,11 +194,14 @@
 
     /* Kotwari Brand Adapters for Product Filters */
     .t-tabs-wrapper {
+      position: relative;
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
-      scrollbar-width: none;
-      padding: 4px 2px 14px;
-      margin-bottom: 20px
+      scrollbar-width: thin;
+      padding: 4px 28px 14px 4px;
+      margin-bottom: 20px;
+      -webkit-mask-image: linear-gradient(to right, #000 94%, transparent 100%);
+      mask-image: linear-gradient(to right, #000 94%, transparent 100%);
     }
 
     .t-tabs-wrapper::-webkit-scrollbar {
@@ -578,9 +581,10 @@
       color: var(--navy)
     }
 
-    .dark .flow-detail p {
+    .dark .flow-detail p,
+    #stage-copy {
       margin: 0;
-      color: #465a6b
+      color: #2D3748
     }
 
     .dark .zone {
@@ -1383,15 +1387,42 @@
     .steps {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      align-items: center;
+      gap: 6px;
       margin: 25px 0
     }
 
     .steps span {
-      padding: 9px 14px;
-      background: white;
-      border: 1px solid var(--line);
-      border-radius: 3px
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 4px;
+      background: transparent;
+      border: none;
+      font-weight: 700;
+      color: var(--navy);
+      font-size: 0.94rem
+    }
+
+    .steps span:not(:last-child)::after {
+      content: "›";
+      color: #8b682b;
+      font-size: 1.15rem;
+      font-weight: 700
+    }
+
+    .quality-notice-card {
+      display: inline-flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: #f5f1e6;
+      border: 1px solid rgba(197, 161, 91, 0.45);
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin: 12px 0 24px;
+      font-size: 0.88rem;
+      color: #2d3748;
+      line-height: 1.5
     }
 
     .impact {
@@ -2903,7 +2934,7 @@
 
     .product-sub {
       font-size: .78rem;
-      color: #708090;
+      color: #5c6b79;
       margin-bottom: 8px;
       font-style: italic;
       font-weight: 500;
@@ -2944,15 +2975,13 @@
       font-size: var(--text-sm);
       color: #6b5323;
       background: #fbf7ec;
-      border: 1px solid #eddcb7;
+      border: 1px solid #f2e3be;
       padding: 10px 14px;
       border-radius: var(--radius-md);
       line-height: 1.45;
-      border: 1px solid #f2e3be;
       margin-bottom: 12px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis
+      white-space: normal;
+      overflow-wrap: break-word
     }
 
     .product-actions {
@@ -4694,10 +4723,10 @@
     const labels = () => ({ about: t('About', 'परिचय', 'نبذة عنا'), ecosystem: t('Ecosystem', 'हमारा नेटवर्क', 'منظومتنا'), businesses: t('Businesses', 'व्यवसाय', 'أعمالنا'), farmers: t('Farmers & FPO', 'किसान और FPO', 'المزارعون والمنظمات'), products: t('Products', 'उत्पाद', 'المنتجات'), contact: t('Contact', 'संपर्क', 'تواصل معنا'), partner: t('Partner with Kotwari', 'Kotwari से जुड़ें', 'كن شريكاً لكوتواري'), enquire: t('Enquire now', 'पूछताछ करें', 'استفسر الآن'), planned: t('Development roadmap', 'विकास योजना', 'خطة التطوير'), close: t('Close', 'बंद करें', 'إغلاق') });
     const businessData = () => [
       ['dairy', 'Kotwari Dairy', t('Milk, dahi, lassi and desi ghee, connected to a farmer-led supply chain.', 'किसानों से जुड़ी आपूर्ति श्रृंखला: दूध, दही, लस्सी और देसी घी।', 'الحليب والزبادي واللاسي والسمن ضمن سلسلة إمداد مرتبطة بالمزارعين.')],
-      ['water', 'KooA', t('Premium Mineral Water. A Kotwari Product.', 'प्रीमियम मिनरल वाटर। A Kotwari Product.', 'مياه معدنية فاخرة. A Kotwari Product.')],
+      ['water', 'KooA', t('Naturally sourced premium mineral water, bottled with sustainable practices.', 'प्रीमियम मिनरल वाटर। प्राकृतिक और सतत पैकेजिंग।', 'مياه معدنية فاخرة من مصادر طبيعية بتعبئة مستدامة.')],
       ['products', 'Kotwari FMCG', t('Everyday foods, from spices and staples to snacks and oils.', 'मसाले, अनाज, स्नैक्स और तेल जैसे रोज़मर्रा के खाद्य उत्पाद।', 'أغذية يومية تشمل التوابل والحبوب والوجبات الخفيفة والزيوت.')],
       ['retail', 'Kotwari One', t('A hypermarket concept linking producer networks with everyday shoppers.', 'उत्पादकों और ग्राहकों को जोड़ने वाला हाइपरमार्केट मॉडल।', 'مفهوم هايبرماركت يربط شبكات المنتجين بالمستهلكين.')],
-      ['exports', 'Kotwari Global', t('An export vision for Indian food and agricultural products.', 'भारतीय खाद्य और कृषि उत्पादों के निर्यात का विज़न।', 'رؤية لتصدير الأغذية والمنتجات الزراعية الهندية.')],
+      ['exports', 'Kotwari Global', t('Exporting Indian food and agricultural products to global markets.', 'भारतीय खाद्य और कृषि उत्पादों का वैश्विक निर्यात।', 'تصدير الأغذية والمنتجات الزراعية الهندية إلى الأسواق العالمية.')],
       ['eggs', 'Kotwari Eggs', t('Farmer-integrated sourcing, grading and branded egg distribution.', 'किसानों से अंडा संग्रह, ग्रेडिंग, पैकेजिंग और वितरण।', 'توريد البيض بالتعاون مع المزارعين وفرزه وتعبئته وتوزيعه.')]
     ];
     const stages = () => [
@@ -5306,24 +5335,24 @@
   <select class="lang" id="language" aria-label="Language selector">
     <option value="en">EN</option>
     <option value="hi">हिंदी</option>
-  </select><a class="btn" href="#partners" style="font-weight:700">${l.partner}</a><button type="button" class="menu" id="menuToggle" aria-expanded="false" aria-controls="navigation" aria-label="${t('Toggle navigation menu', 'नेविगेशन मेनू टॉगल करें', 'تبديل قائمة التنقل')}"><span class="km-hamburger-icon" aria-hidden="true"><span class="km-hamburger-line"></span><span class="km-hamburger-line"></span><span class="km-hamburger-line"></span></span><span class="km-menu-text">${t('Menu', 'मेनू', 'القائمة')}</span></button></div></div></header>
+  </select><a class="btn" href="#partners" style="font-weight:700">${t('Contact us', 'संपर्क करें', 'تواصل معنا')}</a><button type="button" class="menu" id="menuToggle" aria-expanded="false" aria-controls="navigation" aria-label="${t('Toggle navigation menu', 'नेविगेशन मेनू टॉगल करें', 'تبديل قائمة التنقل')}"><span class="km-hamburger-icon" aria-hidden="true"><span class="km-hamburger-line"></span><span class="km-hamburger-line"></span><span class="km-hamburger-line"></span></span><span class="km-menu-text">${t('Menu', 'मेनू', 'القائمة')}</span></button></div></div></header>
 <main id="main">
-<section class="hero" id="home"><img class="hero-photo" src="${escapeHTML(CONFIG.hero)}" alt="${t('Green agricultural fields in India', 'भारत में हरे कृषि खेत', 'حقول زراعية خضراء في الهند')}" fetchpriority="high"><canvas id="heroParticles" class="hero-particles"></canvas><div class="wrap reveal hero-content"><div class="hero-emblem-badge" id="heroEmblemBadge"><span class="gyro-ring gyro-ring-1"></span><span class="gyro-ring gyro-ring-2"></span><span class="gyro-ring gyro-ring-3"><span class="gyro-orbit-dot"></span></span><span class="emblem-ripple"></span><span class="emblem-ripple"></span><span class="emblem-ripple"></span><img class="hero-emblem-img" src="kotwari_emblem_new.png" alt="Kotwari wheat and leaf emblem &mdash; Gao Se Global Tak"></div><p class="eyebrow">${t('An Indian rural-commerce vision', 'भारतीय ग्रामीण वाणिज्य का विज़न', 'رؤية هندية للتجارة الريفية')}</p><h1>${t('Gao Se<br><em>Global Tak.</em>', 'गांव से<br><em>ग्लोबल तक।</em>', 'من القرية<br><em>إلى العالم.</em>')}</h1><p class="lead">${t('Building India\'s farmer-to-market-to-global ecosystem &mdash; connecting rural production, processing, brands and modern retail into one integrated value chain.', 'भारत का किसान से बाजार और दुनिया तक का नेटवर्क &mdash; ग्रामीण उत्पादन, प्रोसेसिंग, ब्रांड और आधुनिक रिटेल को एक साझा मूल्य श्रृंखला में जोड़ना।', 'نبني منظومة تربط المزارع بالسوق والعالم &mdash; ربط الإنتاج الريفي والمعالجة والتجزئة الحديثة في سلسلة قيمة متكاملة.')}</p><div class="actions"><a class="btn gold" href="#businesses">${t('Explore Kotwari', 'Kotwari को जानें', 'اكتشف كोटواري')} ↗</a><a class="btn light" href="#partners">${t('Join our network', 'हमारे नेटवर्क से जुड़ें', 'انضم إلى شبكتना')}</a><button class="hero-audio-btn" id="heroAudioToggle" type="button" aria-pressed="false" aria-label="${t('Play Audio Introduction', 'ऑडियो परिचय सुनें', 'استمع إلى المقدمة الصوتية')}"><span class="audio-eq" aria-hidden="true"><span></span><span></span><span></span><span></span></span><span id="audioLabel">${t('Audio Story', 'ऑडियो सुनें', 'تجربة صوتية')}</span></button></div><div class="hero-trust-bar"><span class="trust-item">${t('Village Sourcing', 'ग्रामीण उत्पादन', 'إنتاج قروي')}</span><span class="trust-sep" aria-hidden="true"></span><span class="trust-item">️ ${t('Integrated Processing', 'एकीकृत प्रोसेसिंग', 'معالجة متكاملة')}</span><span class="trust-sep" aria-hidden="true"></span><span class="trust-item"> ${t('Gao Se Global Tak', 'गांव से ग्लोबल तक', 'من القرية إلى العالم')}</span></div></div><div class="audio-toast" id="audioToast" role="status" aria-live="polite"></div><a class="hero-credit" href="https://unsplash.com/photos/an-aerial-view-of-a-green-field-with-water-rz_XeuMi6xs" target="_blank" rel="noopener noreferrer">${t('Illustrative landscape', 'प्रतीकात्मक दृश्य', 'منظر توضيحي')} · Kishor Kumar / Unsplash</a></section>
+<section class="hero" id="home"><img class="hero-photo" src="${escapeHTML(CONFIG.hero)}" alt="${t('Green agricultural fields in India', 'भारत में हरे कृषि खेत', 'حقول زراعية خضراء في الهند')}" fetchpriority="high"><canvas id="heroParticles" class="hero-particles"></canvas><div class="wrap reveal hero-content"><div class="hero-emblem-badge" id="heroEmblemBadge"><span class="gyro-ring gyro-ring-1"></span><span class="gyro-ring gyro-ring-2"></span><span class="gyro-ring gyro-ring-3"><span class="gyro-orbit-dot"></span></span><span class="emblem-ripple"></span><span class="emblem-ripple"></span><span class="emblem-ripple"></span><img class="hero-emblem-img" src="kotwari_emblem_new.png" alt="Kotwari wheat and leaf emblem &mdash; Gao Se Global Tak"></div><p class="eyebrow">${t('An Indian rural-commerce vision', 'भारतीय ग्रामीण वाणिज्य का विज़न', 'رؤية هندية للتجارة الريفية')}</p><h1>${t('Gao Se<br><em>Global Tak.</em>', 'गांव से<br><em>ग्लोबल तक।</em>', 'من القرية<br><em>إلى العالم.</em>')}</h1><p class="lead">${t('Building India\'s farmer-to-market-to-global ecosystem &mdash; connecting rural production, processing, brands and modern retail into one integrated value chain.', 'भारत का किसान से बाजार और दुनिया तक का नेटवर्क &mdash; ग्रामीण उत्पादन, प्रोसेसिंग, ब्रांड और आधुनिक रिटेल को एक साझा मूल्य श्रृंखला में जोड़ना।', 'نبني منظومة تربط المزارع بالسوق والعالم &mdash; ربط الإنتاج الريفي والمعالجة والتجزئة الحديثة في سلسلة قيمة متكاملة.')}</p><div class="actions"><a class="btn gold" href="#businesses">${t('Discover our model', 'हमारा मॉडल जानें', 'اكتشف نموذجنا')}</a><a class="btn light" href="#partners">${t('Join our network', 'हमारे नेटवर्क से जुड़ें', 'انضم إلى شبكتنا')}</a><button class="hero-audio-btn" id="heroAudioToggle" type="button" aria-pressed="false" aria-label="${t('Play Audio Introduction', 'ऑडियो परिचय सुनें', 'استمع إلى المقدمة الصوتية')}"><span class="audio-eq" aria-hidden="true"><span></span><span></span><span></span><span></span></span><span id="audioLabel">${t('Audio Story', 'ऑडियो सुनें', 'تجربة صوتية')}</span></button></div><div class="hero-trust-bar"><span class="trust-item">${t('Village Sourcing', 'ग्रामीण उत्पादन', 'إنتاج قروي')}</span><span class="trust-sep" aria-hidden="true"></span><span class="trust-item">️ ${t('Integrated Processing', 'एकीकृत प्रोसेसिंग', 'معالجة متكاملة')}</span><span class="trust-sep" aria-hidden="true"></span><span class="trust-item"> ${t('Gao Se Global Tak', 'गांव से ग्लोबल तक', 'من القرية إلى العالم')}</span></div></div><div class="audio-toast" id="audioToast" role="status" aria-live="polite"></div><a class="hero-credit" href="https://unsplash.com/photos/an-aerial-view-of-a-green-field-with-water-rz_XeuMi6xs" target="_blank" rel="noopener noreferrer">${t('Illustrative landscape', 'प्रतीकात्मक दृश्य', 'منظر توضيحي')} · Kishor Kumar / Unsplash</a></section>
 
-<section id="about" class="reveal"><div class="wrap split"><div><p class="eyebrow">${l.about}</p><h2>${t("Building prosperity from India's villages.", 'भारत के गांवों से समृद्धि की ओर।', 'نبني الازدهار من قرى الهند.')}</h2><p class="muted">${t('Kotwari International Ltd. is developing an integrated agriculture, food, FMCG, distribution and retail ecosystem. Our purpose is to connect village production with organised markets and create opportunities throughout the value chain.', 'Kotwari International Ltd. कृषि, खाद्य, FMCG, वितरण और रिटेल का एकीकृत नेटवर्क विकसित कर रही है। हमारा उद्देश्य गांव के उत्पादन को संगठित बाजार से जोड़कर पूरी मूल्य श्रृंखला में अवसर बनाना है।', 'تعمل كوتواري إنترناشيونال على تطوير منظومة متكاملة للزراعة والأغذية والسلع الاستهلاكية والتوزيع والتجزئة. هدفنا ربط الإنتاج الريفي بالأسواق المنظمة وإيجاد فرص عبر سلسلة القيمة.')}</p><div class="values">${[t('Trust', 'विश्वास', 'الثقة'), t('Quality', 'गुणवत्ता', 'الجودة'), t('Transparency', 'पारदर्शिता', 'الشفافية'), t('Shared growth', 'साझा विकास', 'النمو المشترك')].map(x => `<span class="pill">${x}</span>`).join('')}</div></div><div class="statement"><p class="eyebrow">${t('Our mission', 'हमारा मिशन', 'महमتنا')}</p><h3>${t('Make village production part of organised, transparent and scalable markets.', 'गांव के उत्पादन को संगठित, पारदर्शी और बढ़ते बाजारों से जोड़ना।', 'إدماج الإنتاج الريفي في أسواق منظمة وشفافة وقابلة للنمو.')}</h3><p class="eyebrow">${t('Our vision', 'हमारा विज़न', 'رؤيتना')}</p><p>${t('A trusted Indian ecosystem that takes products and opportunities from Gao Se Global Tak.', 'एक भरोसेमंद भारतीय नेटवर्क जो उत्पादों और अवसरों को गांव से ग्लोबल तक पहुंचाए।', 'منظومة هندية موثوقة تنقل المنتجات والفرص من القرية إلى العالم.')}</p></div></div></section>
+<section id="about" class="reveal"><div class="wrap split"><div><p class="eyebrow">${l.about}</p><h2>${t("Building prosperity from India's villages.", 'भारत के गांवों से समृद्धि की ओर।', 'نبني الازدهار من قرى الهند.')}</h2><p class="muted">${t('Kotwari International Ltd. connects rural agricultural producers directly with modern retail and global distribution networks. Our purpose is to connect village production with organized markets and create shared opportunities across the entire supply chain.', 'Kotwari International Ltd. ग्रामीण कृषि उत्पादकों को आधुनिक रिटेल और वैश्विक वितरण नेटवर्क से सीधे जोड़ती है। हमारा उद्देश्य गांव के उत्पादन को संगठित बाजारों से जोड़ना और पूरी आपूर्ति श्रृंखला में साझा अवसर बनाना है।', 'تربط كوتواري إنترناشيونال المنتجين الزراعيين الريفيين مباشرة بشبكات التجزئة الحديثة والتوزيع العالمي.')}</p><div class="values">${[t('Trust', 'विश्वास', 'الثقة'), t('Quality', 'गुणवत्ता', 'الجودة'), t('Transparency', 'पारदर्शिता', 'الشفافية'), t('Shared growth', 'साझा विकास', 'النمو المشترك')].map(x => `<span class="pill">${x}</span>`).join('')}</div></div><div class="statement"><p class="eyebrow">${t('Our mission', 'हमारा मिशन', 'महमتنا')}</p><h3>${t('Make village production part of organised, transparent and scalable markets.', 'गांव के उत्पादन को संगठित, पारदर्शी और बढ़ते बाजारों से जोड़ना।', 'إدماج الإنتاج الريفي في أسواق منظمة وشفافة وقابلة للنمو.')}</h3><p class="eyebrow">${t('Our vision', 'हमारा विज़न', 'رؤيتना')}</p><p>${t('A trusted Indian ecosystem that takes products and opportunities from rural villages to global markets.', 'एक भरोसेमंद भारतीय नेटवर्क जो उत्पादों और अवसरों को ग्रामीण गांवों से वैश्विक बाजारों तक पहुंचाए।', 'منظومة هندية موثوقة تنقل المنتجات والفرص من القرى إلى الأسواق العالمية.')}</p></div></div></section>
 <section id="ecosystem" class="dark reveal"><div class="wrap">${sectionTitle(l.ecosystem, t('One connected value chain.', 'एक जुड़ी हुई मूल्य श्रृंखला।', 'سلسلة قيمة مترابطة.'))}<p class="muted">${t('Explore each stage of the proposed model. Kotwari connects the participants across the chain.', 'प्रस्तावित मॉडल के हर चरण को जानें। Kotwari पूरी श्रृंखला के भागीदारों को जोड़ती है।', 'استكشف مراحل النموذج المقترح. تربط كوتواري المشاركين عبر السلسلة.')}</p><div class="flow">${stages().map((s, i) => `<button class="stage" data-stage="${i}" aria-pressed="${i === 0}"><span>0${i + 1}</span>${s[0]}</button>`).join('')}</div><div class="flow-detail" aria-live="polite"><h3 id="stage-title">${stages()[0][0]}</h3><p id="stage-copy">${stages()[0][1]}</p><a id="stage-link" class="btn btn-gold" href="farmers.html" style="display:inline-flex;align-items:center;gap:8px;margin-top:16px;font-size:0.86rem;padding:9px 18px">Explore Stage &rarr;</a></div></div></section>
-<section id="businesses" class="reveal"><div class="wrap">${sectionTitle(l.businesses, t('Many businesses. One purpose.', 'अनेक व्यवसाय। एक उद्देश्य।', 'أعمال متعددة. هدف واحد.'))}<p class="muted">${t('Our business portfolio and development vision. Contact us to confirm current availability in your location.', 'हमारे व्यवसाय और विकास का विज़न। अपने क्षेत्र में वर्तमान उपलब्धता जानने के लिए संपर्क करें।', 'محفظة أعمالنا ورؤيتنا للتطوير. تواصل معنا لتأكيد التوافر الحالي في منطقتك.')}</p><div class="grid three reveal-stagger">${businessData().map(b => { const pageMap = { eggs: 'eggs.html', water: 'water.html', exports: 'exports.html', dairy: 'dairy.html', retail: 'retail.html', products: 'fmcg.html' }; const href = pageMap[b[0]] || '#' + b[0]; return `<article class="card business"><h3>${b[1]}</h3><p class="muted">${b[2]}</p><a class="btn outline" style="margin-top:auto;min-height:38px;padding:8px 16px;font-size:.84rem;width:fit-content" href="${href}">${t('Explore business', 'व्यवसाय जानें', 'استكشف النشاط')} <span class="arrow" aria-hidden="true">↗</span></a></article>`; }).join('')}</div></div></section>
+<section id="businesses" class="reveal"><div class="wrap">${sectionTitle(l.businesses, t('Many businesses. One purpose.', 'अनेक व्यवसाय। एक उद्देश्य।', 'أعمال متعددة. هدف واحد.'))}<p class="muted">${t('Our business portfolio and development vision. Contact us to confirm current availability in your location.', 'हमारे व्यवसाय और विकास का विज़न। अपने क्षेत्र में वर्तमान उपलब्धता जानने के लिए संपर्क करें।', 'محفظة أعمالنا ورؤيتنا للتطوير. تواصل معنا لتأكيد التوافر الحالي في منطقتك.')}</p><div class="grid three reveal-stagger">${businessData().map(b => { const pageMap = { eggs: 'eggs.html', water: 'water.html', exports: 'exports.html', dairy: 'dairy.html', retail: 'retail.html', products: 'fmcg.html' }; const href = pageMap[b[0]] || '#' + b[0]; return `<article class="card business"><h3>${b[1]}</h3><p class="muted">${b[2]}</p><a class="btn outline" style="margin-top:auto;min-height:38px;padding:8px 16px;font-size:.84rem;width:fit-content" href="${href}">${t('Explore', 'जानें', 'استكشف')} ${b[1]} <span class="arrow" aria-hidden="true">↗</span></a></article>`; }).join('')}</div></div></section>
 
 
 
 <section id="products" class="band reveal"><div class="wrap">${sectionTitle('Kotwari FMCG', t('Good food. Everyday possibilities.', 'अच्छा भोजन। हर दिन नई संभावनाएं।', 'غذاء طيب. خيارات يومية.'))}<div id="product-hero-showcase" class="product-hero-showcase" role="region" aria-label="${t('Featured Product Showcase', 'विशेष उत्पाद शोकेस', 'عرض المنتجات المميزة')}"></div><div class="product-toolbar"><div class="product-search-wrapper"><span class="product-search-icon" aria-hidden="true"></span><input type="search" id="product-search-input" class="product-search-input" placeholder="${t('Search foods, spices, rice, tea, oil, snacks...', 'खाद्य उत्पाद, मसाले, चावल, चाय, तेल, स्नैक्स खोजें...', 'ابحث عن الأغذية، التوابل، الأرز، الشاي، الزيوت...')}" value="${escapeHTML(searchQuery)}" aria-label="${t('Search FMCG Products', 'उत्पाद खोजें', 'البحث في المنتجات')}"><button type="button" id="product-search-clear" class="product-search-clear" aria-label="${t('Clear search', 'खोज साफ करें', 'مسح البحث')}" ${searchQuery ? '' : 'hidden'}>×</button></div><div class="product-toolbar-meta"><span id="product-count-badge" class="product-count-badge"></span><a href="#partners" data-role="Distributor" class="product-catalog-btn"> ${t('Request B2B Catalog', 'B2B कैटलॉग मांगें', 'طلب كتالوج الجملة')}</a></div></div><div class="t-tabs-wrapper"><div class="filters t-tabs" role="tablist" aria-label="${l.products}"><span class="t-tabs-pill" aria-hidden="true"></span>${categories().map(c => `<button class="filter t-tab" role="tab" data-filter="${c[0]}" aria-selected="${selectedCategory === c[0]}">${c[1]}</button>`).join('')}</div></div><div class="grid three" id="product-grid"></div><div id="product-expand-container"></div><p class="hint" style="margin-top:22px">${t('Portfolio overview. Ask our team for available SKUs, pack sizes, pricing and verified product specifications.', 'उत्पाद पोर्टफोलियो का परिचय। उपलब्ध SKU, पैक साइज़, कीमत और सत्यापित विवरण के लिए संपर्क करें।', 'نظرة على محفظة المنتجات. تواصل معنا لمعرفة الأصناف والأحجام والأسعار والمواصفات المعتمدة المتاحة.')}</p></div></section>
 
-<section id="quality" class="reveal"><div class="wrap">${sectionTitle(t('Quality & traceability', 'गुणवत्ता और ट्रेसबिलिटी', 'الجودة والتتبع'), t('Trust, at every step.', 'हर कदम पर भरोसा।', 'الثقة في كل خطوة.'))}<p class="lead muted">${t('The quality framework is designed around source checks, inspection, grading, testing, processing and batch records. QR-enabled product traceability is part of the future roadmap.', 'गुणवत्ता ढांचा स्रोत जांच, निरीक्षण, ग्रेडिंग, परीक्षण, प्रोसेसिंग और बैच रिकॉर्ड पर आधारित है। QR आधारित ट्रेसबिलिटी भविष्य की योजना का हिस्सा है।', 'يرتكز إطار الجودة على التحقق من المصدر والفحص والفرز والاختبارات والمعالجة وسجلات الدفعات. التتبع عبر رمز QR ضمن الخطة المستقبلية.')}</p><div class="steps">${[t('Source', 'स्रोत', 'المصدر'), t('Inspect', 'निरीक्षण', 'الفحص'), t('Grade & test', 'ग्रेडिंग और जांच', 'الفرز والاختبار'), t('Process', 'प्रोसेसिंग', 'المعالجة'), t('Pack & batch', 'पैकिंग और बैच', 'التعبئة والدفعة'), t('Distribute', 'वितरण', 'التوزيع')].map(x => `<span>${x}</span>`).join('')}</div><p class="hint">${t('Certifications and regulatory details: to be updated after verification. No public batch lookup is connected yet.', 'प्रमाणपत्र और नियामक विवरण सत्यापन के बाद अपडेट होंगे। सार्वजनिक बैच खोज अभी उपलब्ध नहीं है।', 'تحدث الشهادات والبيانات التنظيمية बाद التحقق. خدمة البحث عن الدفعات غير متصلة حالياً.')}</p><div class="grid three impact" id="impact">${[[t('Rural entrepreneurship', 'ग्रामीण उद्यमिता', 'रीada الأعمال الريفية'), t('Creating pathways for farmers, women and young entrepreneurs.', 'किसानों, महिलाओं और युवा उद्यमियों के लिए अवसर की दिशा।', 'إيجاد مسارات للمزارعين والنساء ورواد الأعمال الشباب.')], [t('Local opportunity', 'स्थानीय अवसर', 'فرص محلية'), t('A vision for village enterprise, skills and local employment.', 'ग्रामीण उद्यम, कौशल और स्थानीय रोजगार का विज़न।', 'رؤية للمشاريع القروية والمهارات والتوظيف المحلي.')], [t('Responsible growth', 'जिम्मेदार विकास', 'نمو مسؤول'), t('Working toward efficient supply chains and responsible packaging.', 'कुशल आपूर्ति श्रृंखला और जिम्मेदार पैकेजिंग की दिशा में प्रयास।', 'التوجه نحو سلاسل إمداد فعالة وتعبئة مسؤولة.')]].map(x => `<div><h3>${x[0]}</h3><p class="muted">${x[1]}</p></div>`).join('')}</div></div></section>
+<section id="quality" class="reveal"><div class="wrap">${sectionTitle(t('Quality & traceability', 'गुणवत्ता और ट्रेसबिलिटी', 'الجودة والتتبع'), t('Trust, at every step.', 'हर कदम पर भरोसा।', 'الثقة في كل خطوة.'))}<p class="lead muted">${t('Our quality framework covers source checks, inspection, grading, testing, processing, and batch records, with digital batch tracking launching soon.', 'हमारा गुणवत्ता ढांचा स्रोत जांच, निरीक्षण, ग्रेडिंग, परीक्षण, प्रोसेसिंग और बैच रिकॉर्ड को कवर करता है, और डिजिटल बैच ट्रैकिंग जल्द शुरू हो रही है।', 'يغطي إطار الجودة لدينا فحص المصدر والتفتيش والفرز والاختبار والمعالجة وسجلات الدفعات، مع إطلاق التتبع الرقمي قريباً.')}</p><div class="steps">${[t('Source', 'स्रोत', 'المصدر'), t('Inspect', 'निरीक्षण', 'الفحص'), t('Grade & test', 'ग्रेडिंग और जांच', 'الفرز والاختبار'), t('Process', 'प्रोसेसिंग', 'المعالجة'), t('Pack & batch', 'पैकिंग और बैच', 'التعبئة والدفعة'), t('Distribute', 'वितरण', 'التوزيع')].map(x => `<span>${x}</span>`).join('')}</div><div class="quality-notice-card" role="note"><span aria-hidden="true" style="font-weight:800;color:#7a5818">ⓘ</span><span>${t('Regulatory certifications and batch verification records will be published here upon completion of our audit cycle. Full batch records and compliance certificates are available upon request through our sales team.', 'हमारे ऑडिट चक्र के पूरा होने पर नियामक प्रमाणपत्र और बैच सत्यापन रिकॉर्ड यहां प्रकाशित किए जाएंगे। पूर्ण बैच रिकॉर्ड और अनुपालन प्रमाणपत्र हमारी सेल्स टीम के माध्यम से अनुरोध पर उपलब्ध हैं।', 'سيتم نشر الشهادات التنظيمية وسجلات التحقق من الدفعات هنا فور اكتمال دورة التدقيق. تتوفر السجلات الكاملة والشهادات عند الطلب عبر فريق المبيعات.')}</span></div><div class="grid three impact" id="impact">${[[t('Rural entrepreneurship', 'ग्रामीण उद्यमिता', 'रीada الأعمال الريفية'), t('Creating pathways for farmers, women and young entrepreneurs.', 'किसानों, महिलाओं और युवा उद्यमियों के लिए अवसर की दिशा।', 'إيجاد مسارات للمزارعين والنساء ورواد الأعمال الشباب.')], [t('Local opportunity', 'स्थानीय अवसर', 'فرص محلية'), t('A vision for village enterprise, skills and local employment.', 'ग्रामीण उद्यम, कौशल और स्थानीय रोजगार का विज़न।', 'رؤية للمشاريع القروية والمهارات والتوظيف المحلي.')], [t('Responsible growth', 'जिम्मेदार विकास', 'نمو مسؤول'), t('Working toward efficient supply chains and responsible packaging.', 'कुशल आपूर्ति श्रृंखला और जिम्मेदार पैकेजिंग की दिशा में प्रयास।', 'التوجه نحو سلاسل إمداد فعالة وتعبئة مسؤولة.')]].map(x => `<div><h3>${x[0]}</h3><p class="muted">${x[1]}</p></div>`).join('')}</div></div></section>
 
 
-<section id="farmers" class="reveal"><div class="wrap">${sectionTitle(l.farmers, t('Grow together, from the source.', 'शुरुआत से साथ बढ़ें।', 'ننمو معاً من المصدر.'))}<div class="grid two"><article class="card"><h3>${t('Farmer partnership', 'किसान भागीदारी', 'शराكة المزارعين')}</h3><p>${t('Discuss chicks, feed coordination, medicine support, training, production planning, collection and market linkage. Support and commercial terms are agreed individually.', 'चूजे, फीड समन्वय, दवा सहयोग, प्रशिक्षण, उत्पादन योजना, संग्रह और बाजार से जुड़ाव पर चर्चा करें। सहयोग और व्यावसायिक शर्तें अलग से तय होंगी।', 'नाقश تنسيق الكتاكيت والأعلاف والدعم الدوائي والتدريب وتخطيط الإنتاج والتجميع والربط بالسوق. تحدد شروط الدعم والتجارة لكل شراكة.')}</p>${cta('Farmer', t('Become a farmer partner', 'किसान पार्टनर बनें', 'كن شريكاً مزارعاً'))}</article><article class="card" id="fpo"><p class="eyebrow">${t('Featured FPO', 'FPO परिचय', 'منظمة المنتجين المميزة')}</p><h3>Sahebganj Eggs Producer Organisation Ltd.</h3><p>${t('The network vision includes egg, milk, grain, spice, vegetable and oilseed producer organisations.', 'नेटवर्क विज़न में अंडा, दूध, अनाज, मसाले, सब्जी और तिलहन उत्पादक संगठन शामिल हैं।', 'تشمل رؤية الشبكة منظمات منتجي البيض والحليب والحبوب والتوابل والخضروات والبذور الزيتية.')}</p>${cta('FPO', t('Register FPO interest', 'FPO भागीदारी की पूछताछ', 'سجل اهتمام منظمتك'))}</article></div><div class="actions" style="justify-content:center;margin-top:28px"><button class="btn outline" data-dialog="portal">${t('Farmer & business portals', 'किसान और बिज़नेस पोर्टल', 'बوابات المزارعين والأعمال')}</button></div></div></section>
+<section id="farmers" class="reveal"><div class="wrap">${sectionTitle(l.farmers, t('Grow together, from the source.', 'शुरुआत से साथ बढ़ें।', 'ننمو معاً من المصدر.'))}<div class="grid two"><article class="card"><h3>${t('Farmer partnership', 'किसान भागीदारी', 'शराكة المزارعين')}</h3><p>${t('Partner with us for poultry inputs, feed coordination, veterinary care, and assured market access. Commercial terms are tailored individually.', 'पोल्ट्री इनपुट, फीड समन्वय, पशु चिकित्सा देखभाल और सुनिश्चित बाजार पहुंच के लिए हमारे साथ जुड़ें। व्यावसायिक शर्तें व्यक्तिगत रूप से तय की जाती हैं।', 'تعاون معنا للحصول على مدخلات الدواجن وتنسيق الأعلاف والرعاية البيطرية والوصول المضمون للأسواق. تحدد الشروط التجارية بشكل فردي.')}</p>${cta('Farmer', t('Become a farmer partner', 'किसान पार्टनर बनें', 'كن شريكاً مزارعاً'))}</article><article class="card" id="fpo"><p class="eyebrow">${t('Featured FPO', 'FPO परिचय', 'منظمة المنتجين المميزة')}</p><h3>Sahebganj Eggs Producer Organisation Ltd.</h3><p>${t('The network vision includes egg, milk, grain, spice, vegetable and oilseed producer organisations.', 'नेटवर्क विज़न में अंडा, दूध, अनाज, मसाले, सब्जी और तिलहन उत्पादक संगठन शामिल हैं।', 'تشمل رؤية الشبكة منظمات منتجي البيض والحليب والحبوب والتوابل والخضروات والبذور الزيتية.')}</p>${cta('FPO', t('Register FPO interest', 'FPO भागीदारी की पूछताछ', 'سجل اهتمام منظمتك'))}</article></div><div class="actions" style="justify-content:center;margin-top:28px"><button class="btn outline" data-dialog="portal">${t('Access farmer & business portals', 'किसान और बिज़नेस पोर्टल खोलें', 'الدخول إلى بوابات المزارعين والأعمال')}</button></div></div></section>
 <section id="reviews" class="band reveal"><div class="wrap">
-${sectionTitle(t('Partner Voices', 'साझेदार प्रतिक्रिया', 'آراء الشركاء'), t('Built on mutual trust.', 'आपसी विश्वास पर आधारित।', 'مبني على الثقة المتبادلة.'))}
+${sectionTitle(t('Pilot Partnerships', 'पायलट साझेदारी', 'شراكات تجريبية'), t('Built on mutual trust.', 'आपसी विश्वास पर आधारित।', 'مبني على الثقة المتبادلة.'))}
 <p class="muted" style="max-width:720px;margin-bottom:28px">${t('Kotwari is actively onboarding pilot farming cooperatives, distribution partners, and institutional buyers across India and the GCC. Verified partner case studies and reviews will be published here upon independent operational verification.', 'Kotwari भारत और GCC में पायलट किसान सोसायटियों, वितरकों और संस्थागत खरीदारों को जोड़ रहा है। स्वतंत्र सत्यापन के बाद वास्तविक केस स्टडी और समीक्षाएं यहां प्रकाशित की जाएंगी।', 'تقوم كوتواري بإشراك التعاونيات الزراعية وشركاء التوزيع والمشترين المؤسسيين. سيتم نشر دراسات الحالة والآراء المعتمدة هنا فور التحقق منها.')}</p>
 <div class="grid three">
   <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;border:1px dashed var(--line);background:rgba(255,255,255,0.7)">
@@ -5409,7 +5438,7 @@ ${sectionTitle(t('Frequently Asked Questions', 'अक्सर पूछे ज
         } else if (selectedCategory !== 'all') {
           countEl.innerHTML = `${t('Showing', 'दिखा रहे हैं', 'عرض')} <strong>${rows.length}</strong> ${t('of', 'में से', 'من')} ${allProds.length} ${t('products', 'उत्पाद', 'منتج')}`;
         } else if (!productsExpanded) {
-          countEl.innerHTML = `${t('Curated Selection:', 'विशेष चयन:', 'مختارات مميزة:')} <strong>6</strong> ${t('of', 'में से', 'من')} ${allProds.length} ${t('Products', 'उत्पाद', 'منتج')}`;
+          countEl.innerHTML = `${t('Showing', 'दिखा रहे हैं', 'عرض')} <strong>6</strong> ${t('of', 'में से', 'من')} ${allProds.length} ${t('products', 'उत्पाद', 'منتج')}`;
         } else {
           countEl.innerHTML = `${t('All', 'सभी', 'جميع')} <strong>${allProds.length}</strong> ${t('Premium Products', 'प्रीमियम उत्पाद', 'منتجات فاخرة')}`;
         }
@@ -5428,8 +5457,7 @@ ${sectionTitle(t('Frequently Asked Questions', 'अक्सर पूछे ज
             expandContainer.innerHTML = `
           <div class="product-expand-bar">
             <button type="button" class="btn-expand-products" id="btn-toggle-products" aria-expanded="false">
-              <span class="expand-icon" aria-hidden="true">↓</span>
-              <span><strong>${t('View All ' + allProds.length + ' Products', 'सभी ' + allProds.length + ' उत्पाद देखें', 'عرض جميع المنتجات (' + allProds.length + ')')}</strong> <span class="expand-sub">(${t('Show ' + Math.max(0, allProds.length - 6) + ' more products ↓', Math.max(0, allProds.length - 6) + ' और उत्पाद देखें ↓', 'عرض ' + Math.max(0, allProds.length - 6) + ' منتجاً إضافياً ↓')})</span></span>
+              <span><strong>${t('View all ' + allProds.length + ' products', 'सभी ' + allProds.length + ' उत्पाद देखें', 'عرض جميع المنتجات (' + allProds.length + ')')}</strong></span>
             </button>
           </div>`;
           } else {
@@ -5540,8 +5568,8 @@ ${sectionTitle(t('Frequently Asked Questions', 'अक्सर पूछे ज
           ${specsHtml}
           ${packsHtml}
           <div class="product-actions">
-            <button type="button" class="btn outline product-quick-action" data-product-idx="${origIdx}" title="${t('Quick Preview', 'त्वरित पूर्वावलोकन', 'معاينة سريعة')}"> ${t('Quick View', 'क्विक व्यू', 'معاينة')}</button>
-            <a class="btn" href="${p.page}">${t('Specs →', 'विवरण →', 'المواصفات ←')}</a>
+            <button type="button" class="btn outline product-quick-action" data-product-idx="${origIdx}" title="${t('Preview', 'पूर्वावलोकन', 'معاينة')}"> ${t('Preview', 'पूर्वावलोकन', 'معاينة')}</button>
+            <a class="btn" href="${p.page}">${t('View Specs', 'विवरण देखें', 'عرض المواصفات')}</a>
             <a class="btn outline" href="#partners" data-role="Distributor" data-product="${escapeHTML(p.name)}" title="${t('Direct Enquiry', 'सीधी पूछताछ', 'استفسار مباشر')}" aria-label="${t('Direct Enquiry for', 'सीधी पूछताछ:', 'استفسار مباشر:')} ${escapeHTML(p.name)}" style="padding:10px 12px;min-width:44px;display:inline-flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></a>
           </div>
         </div>
