@@ -621,6 +621,12 @@ header nav .btn-nav,
   color: #CAD5DF !important;
 }
 
+.dark .flow-detail p,
+.dark-section .flow-detail p,
+#stage-copy {
+  color: #2D3748 !important;
+}
+
 .dark .card,
 .dark-section .card {
   background: rgba(11, 31, 48, 0.85) !important;
