@@ -354,19 +354,23 @@
           </div>
         </div>
 
-        <div class="adm-grid-2" style="align-items:center">
+        <div class="adm-grid-2" style="align-items:start">
           <div class="adm-field">
-            <label for="p-img-file">Upload Product Image (for GitHub &amp; Preview)</label>
+            <label for="p-img-file">Upload Product Images (Select 1 or Multiple)</label>
             <label class="adm-dropzone" for="p-img-file" style="display:block">
-              <span>Click to choose JPEG / PNG / WebP image</span>
-              <input id="p-img-file" type="file" accept="image/*" hidden>
+              <span>Click to choose 1 or multiple JPEG / PNG / WebP images</span>
+              <input id="p-img-file" type="file" accept="image/*" multiple hidden>
             </label>
-            <input id="p-img-path" class="adm-input" type="text" placeholder="products/kotwari-snacks-item.jpeg" style="margin-top:8px">
+            <div style="display:flex;gap:8px;margin-top:8px">
+              <input id="p-img-path" class="adm-input" type="text" placeholder="products/kotwari-snacks-item.jpeg">
+              <button type="button" id="p-add-img-path" class="adm-btn adm-btn-outline adm-btn-sm" style="white-space:nowrap">+ Add</button>
+            </div>
           </div>
           <div style="text-align:center">
-            <img id="p-img-preview" src="kotwari_emblem_new.png" alt="Product Preview" style="max-height:140px;object-fit:contain;border:1px solid var(--adm-line);border-radius:8px;padding:6px;background:#faf8f2">
+            <img id="p-img-preview" src="kotwari_emblem_new.png" alt="Primary Product Preview" style="max-height:130px;object-fit:contain;border:1px solid var(--adm-line);border-radius:8px;padding:6px;background:#faf8f2">
           </div>
         </div>
+        <div id="p-gallery-list" style="display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 14px"></div>
 
         <div style="display:flex;gap:20px;flex-wrap:wrap;margin:12px 0 18px">
           <label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input id="p-halal" type="checkbox" checked> Halal Certified</label>

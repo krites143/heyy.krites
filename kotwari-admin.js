@@ -49,6 +49,7 @@
   const state = {
     products: [],
     orders: [],
+    editingGallery: [],
     pendingFiles: {},   // path -> { content: string, encoding: 'utf-8'|'base64', summary: string }
     previewImages: {},  // path -> dataURL for local UI rendering
     activeTab: 'products',
@@ -458,8 +459,34 @@
     }).join('');
   }
 
+  function renderModalGallery() {
+    const box = $('#p-gallery-list');
+    if (!box) return;
+    if (!state.editingGallery.length) {
+      box.innerHTML = '<small style="color:var(--adm-muted)">No gallery images added yet.</small>';
+      $('#p-img-preview').src = 'kotwari_emblem_new.png';
+      return;
+    }
+    $('#p-img-preview').src = resolveImgSrc(state.editingGallery[0]);
+    $('#p-img-path').value = state.editingGallery[0];
+    box.innerHTML = state.editingGallery.map((src, idx) => `
+      <div style="border:1px solid ${idx === 0 ? 'var(--adm-gold)' : 'var(--adm-line)'};border-radius:8px;padding:6px;background:#fff;width:104px;text-align:center">
+        <img src="${esc(resolveImgSrc(src))}" alt="Gallery ${idx + 1}" style="width:90px;height:66px;object-fit:contain;background:#faf8f2;border-radius:4px">
+        <div style="margin-top:4px;display:flex;gap:4px;justify-content:center;flex-wrap:wrap">
+          ${idx === 0
+            ? '<span class="adm-badge">Primary</span>'
+            : `<button type="button" class="adm-btn adm-btn-outline adm-btn-sm" style="padding:2px 6px;font-size:.7rem" data-gal-primary="${idx}">Main</button>`}
+          <button type="button" class="adm-btn adm-btn-danger adm-btn-sm" style="padding:2px 6px;font-size:.7rem" data-gal-rm="${idx}">✕</button>
+        </div>
+      </div>`).join('');
+  }
+
   function openProductModal(product) {
     state.editingId = product ? product.id : null;
+    const initGallery = product
+      ? Array.from(new Set([...(product.primaryImage ? [product.primaryImage] : []), ...(product.galleryImages || [])])).filter(Boolean)
+      : [];
+    state.editingGallery = initGallery;
     $('#adm-modal-title').textContent = product ? `Edit: ${product.name}` : 'Add New Product';
     $('#p-name').value = product?.name || '';
     $('#p-name-hi').value = product?.nameHi || '';
@@ -479,7 +506,7 @@
     if ($('#p-b2b-price')) $('#p-b2b-price').value = product?.b2bPrice || 0;
     $('#p-origin').value = product?.specs?.Origin || 'India';
     $('#p-shelf').value = product?.specs?.['Shelf Life'] || '12 Months from Packaging';
-    $('#p-img-preview').src = resolveImgSrc(product?.primaryImage || 'kotwari_emblem_new.png');
+    renderModalGallery();
     $('#adm-product-modal').hidden = false;
   }
 
@@ -492,6 +519,8 @@
     const mailSub = encodeURIComponent(`Trade Enquiry: ${p.name}`);
     const tagsHtml = (p.tags || []).map((t) => `<span class="spec-pill">${esc(t)}</span>`).join('');
     const specsRows = Object.entries(p.specs || {}).map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join('');
+    const gallery = Array.isArray(p.galleryImages) && p.galleryImages.length ? p.galleryImages : [p.primaryImage];
+    const thumbsHtml = gallery.length > 1 ? `<div class="gallery-thumbs" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px">${gallery.map((src, i) => `<button type="button" class="thumb-btn ${i === 0 ? 'active' : ''}" data-img="${esc(src)}" onclick="document.getElementById('mainImage').src='${esc(src)}'" style="border:1px solid #c5a15b;border-radius:8px;padding:4px;background:#fff;cursor:pointer"><img src="${esc(src)}" alt="${esc(p.name)} ${i + 1}" style="width:58px;height:58px;object-fit:contain"></button>`).join('')}</div>` : '';
     return `<!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
@@ -518,6 +547,7 @@
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:40px;align-items:start">
     <div style="background:#fff;border:1px solid #e2dfd3;border-radius:14px;padding:24px;text-align:center">
       <img id="mainImage" src="${esc(p.primaryImage)}" alt="${esc(p.name)}" style="max-width:100%;max-height:420px;object-fit:contain;margin:auto">
+      ${thumbsHtml}
     </div>
     <div>
       <p style="font-weight:700;color:#7a5818;text-transform:uppercase;font-size:.82rem">${esc(p.brand)} · ${esc(p.categoryLabel || p.category)}</p>
@@ -553,7 +583,8 @@
     const filename = isNew ? `product-${id}.html` : (state.products.find((x) => x.id === id)?.filename || `product-${id}.html`);
     const cat = $('#p-category').value;
     const catLabel = CATEGORIES.find((c) => c[0] === cat)?.[1] || cat;
-    let imgPath = $('#p-img-path').value.trim() || `products/${id}.jpeg`;
+    let imgPath = state.editingGallery[0] || $('#p-img-path').value.trim() || `products/${id}.jpeg`;
+    const galleryList = state.editingGallery.length ? [...state.editingGallery] : [imgPath];
 
     const existing = state.products.find((x) => x.id === id);
     const productObj = {
@@ -568,7 +599,7 @@
       subtitle: $('#p-sub').value.trim(),
       desc: $('#p-desc').value.trim(),
       primaryImage: imgPath,
-      galleryImages: existing ? Array.from(new Set([imgPath, ...(existing.galleryImages || [])])) : [imgPath],
+      galleryImages: galleryList,
       badge: $('#p-badge').value.trim() || 'Arabian Choice',
       tags: $('#p-tags').value.split(',').map((t) => t.trim()).filter(Boolean),
       packs: $('#p-packs').value.trim(),
@@ -856,35 +887,63 @@
       }
     });
 
-    // Image upload -> base64 for GitHub + preview
+    // Multiple Image Upload -> base64 for GitHub + preview + gallery
     $('#p-img-file').addEventListener('change', (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const nameSlug = slugify($('#p-name').value || file.name.replace(/\.[^.]+$/, ''));
-      const ext = (file.name.split('.').pop() || 'jpeg').toLowerCase();
-      const targetPath = `products/kotwari-${$('#p-category').value}-${nameSlug}.${ext}`;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const dataUrl = reader.result;
-        const base64 = String(dataUrl).split(',')[1];
-        state.previewImages[targetPath] = dataUrl;
-        try {
-          const savedImgs = JSON.parse(localStorage.getItem(STORAGE_PREVIEW_IMGS_KEY) || '{}');
-          savedImgs[targetPath] = dataUrl;
-          localStorage.setItem(STORAGE_PREVIEW_IMGS_KEY, JSON.stringify(savedImgs));
-        } catch (err) {}
-        state.pendingFiles[targetPath] = {
-          content: base64,
-          encoding: 'base64',
-          summary: `Upload product image ${targetPath}`
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      const baseSlug = slugify($('#p-name').value || files[0].name.replace(/\.[^.]+$/, ''));
+      const cat = $('#p-category').value;
+      files.forEach((file, idx) => {
+        const ext = (file.name.split('.').pop() || 'jpeg').toLowerCase();
+        const suffix = (state.editingGallery.length + idx) === 0 ? '' : `-${state.editingGallery.length + idx + 1}`;
+        const targetPath = `products/kotwari-${cat}-${baseSlug}${suffix}.${ext}`;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const dataUrl = reader.result;
+          const base64 = String(dataUrl).split(',')[1];
+          state.previewImages[targetPath] = dataUrl;
+          try {
+            const savedImgs = JSON.parse(localStorage.getItem(STORAGE_PREVIEW_IMGS_KEY) || '{}');
+            savedImgs[targetPath] = dataUrl;
+            localStorage.setItem(STORAGE_PREVIEW_IMGS_KEY, JSON.stringify(savedImgs));
+          } catch (err) {}
+          state.pendingFiles[targetPath] = {
+            content: base64,
+            encoding: 'base64',
+            summary: `Upload product image ${targetPath}`
+          };
+          if (!state.editingGallery.includes(targetPath)) state.editingGallery.push(targetPath);
+          renderModalGallery();
+          renderStats();
+          renderPendingQueue();
+          showToast(`Staged ${files.length} image(s) for product gallery.`);
         };
-        $('#p-img-path').value = targetPath;
-        $('#p-img-preview').src = dataUrl;
-        renderStats();
-        renderPendingQueue();
-        showToast(`Image staged: ${targetPath}`);
-      };
-      reader.readAsDataURL(file);
+        reader.readAsDataURL(file);
+      });
+      e.target.value = '';
+    });
+
+    $('#p-add-img-path')?.addEventListener('click', () => {
+      const val = $('#p-img-path').value.trim();
+      if (!val) return;
+      if (!state.editingGallery.includes(val)) state.editingGallery.push(val);
+      renderModalGallery();
+    });
+
+    $('#p-gallery-list')?.addEventListener('click', (e) => {
+      const pBtn = e.target.closest('button[data-gal-primary]');
+      if (pBtn) {
+        const idx = Number(pBtn.dataset.galPrimary);
+        const [picked] = state.editingGallery.splice(idx, 1);
+        if (picked) state.editingGallery.unshift(picked);
+        renderModalGallery();
+        return;
+      }
+      const rBtn = e.target.closest('button[data-gal-rm]');
+      if (rBtn) {
+        state.editingGallery.splice(Number(rBtn.dataset.galRm), 1);
+        renderModalGallery();
+      }
     });
 
     // Page list & editor
