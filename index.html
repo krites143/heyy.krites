@@ -4691,6 +4691,8 @@
   <script src="kotwari-analytics.js"></script>
   <script src="glass-dropdown.js"></script>
   <script src="kotwari-lang.js"></script>
+  <script src="assets/js/three.min.js"></script>
+  <script src="kotwari-three.js"></script>
   <script>
 
     'use strict';
@@ -6209,6 +6211,7 @@ ${sectionTitle(t('Frequently Asked Questions', 'अक्सर पूछे ज
       const canvas = document.getElementById('heroParticles');
       if (!canvas) return;
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      if (window.KotwariThree && window.KotwariThree.initHero(canvas)) return;
       const ctx = canvas.getContext('2d');
       if (!ctx) return;
 
