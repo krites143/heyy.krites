@@ -10,14 +10,16 @@
       if(!res.ok) return;
       rows = await res.json();
     }
+    const rawRows = Array.isArray(rows) ? rows : [];
     const previewImgs = (()=>{ try{ return JSON.parse(localStorage.getItem('kotwari_admin_preview_images')||'{}'); }catch(e){ return {}; } })();
-    rows = rows.filter(p => p && p.published !== false).map(p => ({
+    rows = rawRows.filter(p => p && p.published !== false).map(p => ({
       ...p,
       primaryImage: previewImgs[p.primaryImage] || p.primaryImage,
       galleryImages: (p.galleryImages||[]).map(g => previewImgs[g] || g)
     }));
 
     const map = new Map(rows.map(p=>[p.filename,p]));
+    const unpublishedSet = new Set(rawRows.filter(p => p && p.published === false).map(p => p.filename));
     const resolveBadge = (p) => {
       if(p && p.restocked) return 'Restocked';
       if(p && p.addedAt){
@@ -26,11 +28,12 @@
       }
       return (p && (p.badge || p.categoryLabel || p.category)) || '';
     };
-    const page = location.pathname.split('/').pop() || 'index.html';
+    const rawPage = (location.pathname.split('/').pop() || 'index.html').split('?')[0].split('#')[0];
+    const page = rawPage.endsWith('.html') ? rawPage : (rawPage + '.html');
     const categories = { 'fmcg.html':['spices','staples','snacks','pickles','oils','beverages'], 'dairy.html':['dairy'], 'eggs.html':['eggs'], 'water.html':['water'] };
     const el = (tag,text)=>{const n=document.createElement(tag);if(text)n.textContent=text;return n};
 
-    if(page.startsWith('product-') && !map.has(page)){
+    if(page.startsWith('product-') && unpublishedSet.has(page)){
       const mainEl = document.querySelector('main');
       if(mainEl) mainEl.replaceChildren(el('h1','This product is no longer available.'));
       return;
