@@ -12,8 +12,24 @@
     category: 'all',
     sort: 'featured',
     query: '',
-    useDatabaseApi: false
+    useDatabaseApi: false,
+    submitting: false,
+    loadError: false
   };
+
+  async function fetchWithRetry(url, opts = {}, retries = 2) {
+    for (let attempt = 0; attempt <= retries; attempt++) {
+      try {
+        const res = await fetch(url, opts);
+        if (res.status >= 500 && attempt < retries) throw new Error(`HTTP ${res.status}`);
+        return res;
+      } catch (err) {
+        if (attempt === retries) throw err;
+        const delay = Math.min(2000, (300 * Math.pow(2, attempt)) + Math.floor(Math.random() * 150));
+        await new Promise((r) => setTimeout(r, delay));
+      }
+    }
+  }
 
   const $ = (s) => document.querySelector(s);
   const esc = (s) => String(s || '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
@@ -48,6 +64,7 @@
   }
 
   async function loadCatalog() {
+    state.loadError = false;
     try {
       const previewRaw = localStorage.getItem('kotwari_admin_preview_catalog');
       const previewImgs = JSON.parse(localStorage.getItem('kotwari_admin_preview_images') || '{}');
@@ -64,7 +81,7 @@
     } catch (e) {}
 
     try {
-      const apiRes = await fetch('api/catalog.php', { cache: 'no-store' });
+      const apiRes = await fetchWithRetry('api/catalog.php', { cache: 'no-store' }, 1);
       if (apiRes.ok) {
         const rows = await apiRes.json();
         if (Array.isArray(rows)) {
@@ -75,10 +92,16 @@
       }
     } catch (e) {}
 
-    const res = await fetch('catalog-data/products.json', { cache: 'no-store' });
-    if (res.ok) {
-      const rows = await res.json();
-      state.products = (Array.isArray(rows) ? rows : []).filter((p) => p && p.published !== false);
+    try {
+      const res = await fetchWithRetry('catalog-data/products.json', { cache: 'no-store' }, 2);
+      if (res.ok) {
+        const rows = await res.json();
+        state.products = (Array.isArray(rows) ? rows : []).filter((p) => p && p.published !== false);
+        return;
+      }
+      state.loadError = true;
+    } catch (e) {
+      state.loadError = true;
     }
   }
 
@@ -110,6 +133,15 @@
       list = [...list].sort((a, b) => getUnitPrice(a) - getUnitPrice(b));
     } else if (state.sort === 'price-desc') {
       list = [...list].sort((a, b) => getUnitPrice(b) - getUnitPrice(a));
+    }
+
+    if (state.loadError) {
+      grid.innerHTML = `<div style="grid-column:1/-1;background:#fff5f5;border:1px solid #f2c4c4;border-radius:12px;padding:24px;text-align:center">
+        <p style="color:#a62626;font-weight:700;margin:0 0 12px">Unable to load products right now. Please check your connection.</p>
+        <button type="button" id="shop-retry-load" class="shop-add-btn">Retry Loading</button>
+      </div>`;
+      $('#shop-retry-load')?.addEventListener('click', async () => { await loadCatalog(); renderProducts(); });
+      return;
     }
 
     if (!list.length) {
@@ -208,6 +240,7 @@
 
   async function submitOrder(e) {
     e.preventDefault();
+    if (state.submitting) return;
     if (!state.cart.length) {
       showToast('Your Order Bag is empty — add products first.');
       return;
@@ -221,6 +254,13 @@
       alert('Please enter a valid mobile or WhatsApp number.');
       return;
     }
+
+    const submitBtn = e.target.querySelector('button[type="submit"]');
+    const origBtnText = submitBtn ? submitBtn.textContent : 'Place Order';
+    state.submitting = true;
+    if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Placing Order...'; }
+
+    try {
 
     const total = state.cart.reduce((s, i) => s + (Number(i.unitPrice) || 0) * (Number(i.qty) || 1), 0);
     const orderCode = generateSecureOrderCode();
@@ -351,6 +391,10 @@
     saveCart();
     renderCart();
     e.target.reset();
+    } finally {
+      state.submitting = false;
+      if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = origBtnText; }
+    }
   }
 
   function showToast(msg) {

@@ -245,6 +245,15 @@
             </div>
 
             <div class="adm-panel">
+              <h3 style="font-family:'Playfair Display',serif;color:var(--adm-navy);margin-top:0">Data Backup &amp; Restore</h3>
+              <p style="font-size:.84rem;color:var(--adm-muted);margin:0 0 12px">Export a complete snapshot of your catalog and orders, or restore from a previous backup without data loss.</p>
+              <div style="display:flex;gap:10px;flex-wrap:wrap">
+                <button type="button" id="adm-backup-btn" class="adm-btn adm-btn-outline adm-btn-sm">Download Backup (.json)</button>
+                <label class="adm-btn adm-btn-outline adm-btn-sm" for="adm-restore-file" style="cursor:pointer">Restore Backup (.json)<input id="adm-restore-file" type="file" accept=".json,application/json" hidden></label>
+              </div>
+            </div>
+
+            <div class="adm-panel">
               <h3 style="font-family:'Playfair Display',serif;color:var(--adm-navy);margin-top:0">Change Browser Passcode</h3>
               <form id="adm-pass-form" style="display:flex;gap:10px;align-items:end">
                 <div class="adm-field" style="flex:1;margin:0">

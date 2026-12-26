@@ -49,6 +49,8 @@
   const state = {
     products: [],
     orders: [],
+    ordersLimit: 50,
+    savingProduct: false,
     editingGallery: [],
     pendingFiles: {},   // path -> { content: string, encoding: 'utf-8'|'base64', summary: string }
     previewImages: {},  // path -> dataURL for local UI rendering
@@ -170,14 +172,13 @@
     $('#adm-auth-screen').hidden = true;
     $('#adm-app').hidden = false;
     loadGhConfig();
-    await loadCatalog();
     loadOrders();
+    await Promise.all([loadCatalog(), selectPage('index.html')]);
     renderStats();
     renderProducts();
     renderOrders();
     renderPageList();
     renderPendingQueue();
-    await selectPage('index.html');
   }
 
   function loadGhConfig() {
@@ -278,6 +279,7 @@
       return;
     }
 
+    const visibleOrders = list.slice(0, state.ordersLimit);
     box.innerHTML = `
       <div class="adm-table-wrap">
         <table class="adm-table">
@@ -294,7 +296,7 @@
             </tr>
           </thead>
           <tbody>
-            ${list.map((o) => {
+            ${visibleOrders.map((o) => {
               const itemCount = (o.items || []).reduce((s, i) => s + (Number(i.qty) || 1), 0);
               const dateStr = (o.createdAt || '').slice(0, 16).replace('T', ' ');
               return `
@@ -315,7 +317,9 @@
             }).join('')}
           </tbody>
         </table>
-      </div>`;
+      </div>
+      ${list.length > state.ordersLimit ? `<div style="text-align:center;margin-top:14px"><button type="button" id="adm-load-more-orders" class="adm-btn adm-btn-outline adm-btn-sm">Load More Orders (${list.length - state.ordersLimit} remaining)</button></div>` : ''}`;
+    $('#adm-load-more-orders')?.addEventListener('click', () => { state.ordersLimit += 50; renderOrders(); });
   }
 
   function openOrderInspector(code) {
@@ -575,8 +579,13 @@
 
   function handleProductSave(e) {
     e.preventDefault();
+    if (state.savingProduct) return;
     const name = $('#p-name').value.trim();
     if (!name) return;
+    state.savingProduct = true;
+    const submitBtn = e.target.querySelector('button[type="submit"]');
+    if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Saving...'; }
+    try {
     const isNew = !state.editingId;
     const slug = slugify(name);
     const id = isNew ? `kotwari-${slug}` : state.editingId;
@@ -636,6 +645,10 @@
     renderPageList();
     $('#adm-product-modal').hidden = true;
     showToast(isNew ? `Added "${name}" to catalog & publish queue.` : `Updated "${name}".`);
+    } finally {
+      state.savingProduct = false;
+      if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Save Product'; }
+    }
   }
 
   function renderPageList() {
@@ -1101,6 +1114,46 @@
       a.href = URL.createObjectURL(blob);
       a.download = `kotwari-orders-${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
+    });
+
+    $('#adm-backup-btn')?.addEventListener('click', () => {
+      const snapshot = {
+        exportedAt: new Date().toISOString(),
+        schemaVersion: 3,
+        products: state.products,
+        orders: state.orders
+      };
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(snapshot, null, 2)], { type: 'application/json' }));
+      a.download = `kotwari-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      showToast('Full static backup downloaded.');
+    });
+
+    $('#adm-restore-file')?.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(String(reader.result));
+          if (!Array.isArray(data.products)) throw new Error('Invalid backup format');
+          state.products = data.products;
+          if (Array.isArray(data.orders)) {
+            state.orders = data.orders;
+            localStorage.setItem(STORAGE_ORDERS_KEY, JSON.stringify(state.orders));
+          }
+          savePreviewCatalog();
+          renderProducts();
+          renderOrders();
+          renderPageList();
+          showToast(`Restored ${state.products.length} products and ${state.orders.length} orders.`);
+        } catch (err) {
+          showToast('Restore failed: invalid backup JSON.');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
     });
 
     $('#adm-logout-btn').addEventListener('click', () => {

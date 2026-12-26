@@ -681,6 +681,25 @@
     init();
   }
 
+  function initScrollPreservation() {
+    var key = 'kotwari_scroll_' + location.pathname;
+    window.addEventListener('pagehide', function () {
+      try { sessionStorage.setItem(key, String(window.scrollY || 0)); } catch (e) {}
+    });
+    try {
+      var navEntry = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+      var isBack = navEntry && navEntry.type === 'back_forward';
+      var savedY = parseInt(sessionStorage.getItem(key) || '0', 10);
+      if (isBack && savedY > 0 && !location.hash) {
+        requestAnimationFrame(function () {
+          window.scrollTo({ top: savedY, behavior: 'auto' });
+        });
+      }
+    } catch (e) {}
+  }
+
+  initScrollPreservation();
+
   // Global handle for dynamic content refreshes
   window.KotwariMotion = {
     openMobileMenu: openMobileMenu,
